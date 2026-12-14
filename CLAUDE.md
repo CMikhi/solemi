@@ -1,0 +1,322 @@
+@AGENTS.md
+
+# Solemi: design system rules (Figma → code)
+
+Read these rules before turning a Figma design (via the Figma MCP server) into code in this repo.
+
+> **Current state:** a fresh `create-next-app` scaffold. It has no component library, no icon set,
+> no Storybook and no tests yet. The "Rules" below set the conventions to follow as those get
+> added. Where the starter already does something, the rules follow it.
+
+---
+
+## 0. Solemi style guide (source of truth for the look)
+
+**Figma:** [Solemi → "branding section"](https://www.figma.com/design/SorUBQhZtZfZx9bBPsbLkt/Solemi?node-id=104-237)
+(fileKey `SorUBQhZtZfZx9bBPsbLkt`, node `104:237`).
+
+**Every UI change must follow this style guide.** It's still a work in progress. Before any UI
+work, re-check it (`get_design_context` / `get_screenshot` on node `104:237`). If the
+Figma frame has changed, update the tokens in `app/globals.css` and this section first.
+Where the guide says nothing (e.g. the body font), follow the closest thing the guide
+does define and **ask the user** rather than inventing a new direction.
+
+### Colors (Figma has no variables yet, so these are the raw swatches)
+| Token / utility        | Hex       | Where it shows up in the guide                       |
+| ---------------------- | --------- | ---------------------------------------------------- |
+| `ink`                  | `#020412` | swatch 1: near-black                                 |
+| `midnight`             | `#111735` | swatch 2: logo background (navy)                     |
+| `sky`                  | `#83b0d9` | swatch 3                                             |
+| `dusk`                 | `#785c8d` | swatch 4                                             |
+| `sunset`               | `#fe8309` | swatch 5: orange of the logo sun                     |
+| `sun`                  | `#f9c74a` | swatch 6: yellow of the logo sun                     |
+| `sand`                 | `#f8dcaa` | swatch 7                                             |
+| `canvas` / `background`| `#ece7e1` | warm off-white page backdrop                         |
+| `surface`              | `#ffffff` | cards                                                |
+| `mist`                 | `#e8ecff` | logo letter "S" on midnight                          |
+| `foreground`           | `#000000` | headings/text                                        |
+
+The swatch names are ours. Figma leaves them unnamed, so if it names them later, rename the
+tokens to match. Use only these colors. **Don't use Tailwind's default palette** (`zinc-*`,
+`gray-*`, `blue-*` …) and don't use one-off hex values.
+
+### Typography
+- **Merriweather** (`font-serif` / `font-display`) is the brand face. Section headings are
+  Merriweather Bold 27px → `font-display text-heading` (weight comes from the token). The
+  logo letter is Merriweather Black (900), tracking −2%.
+- The guide's Typography card is still empty: no body face or type scale yet. Until it's filled
+  in, body copy uses `font-sans` (Geist, the default), and other sizes need confirming with
+  the user before you add them.
+
+### Surfaces & shape
+- Page: `bg-background` (canvas `#ece7e1`). Content sits on white cards:
+  `bg-surface rounded-card` (21px radius), no border, no shadow.
+- Swatches and logo tiles are square-cornered. Only cards are rounded so far.
+- Light theme only. There's no dark mode in the guide, so don't add `dark:` variants.
+
+### Logo
+- **Mark:** a Merriweather Black "S" in `mist` on a `midnight` square, with an orange-to-yellow
+  sun circle overlapping its lower right. The sun graphic is saved at
+  [public/brand/logo-sun.svg](public/brand/logo-sun.svg) (48×48). Use that file and don't redraw it.
+- **Wordmark:** only a placeholder (`midnight` 301×105 block) exists in Figma. Don't invent one.
+
+---
+
+## 1. Stack at a glance
+
+| Concern            | What this repo uses                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| Framework          | **Next.js 16.5.1**, App Router (`app/`), React **19.3.1**, TypeScript (strict)      |
+| Rendering          | `cacheComponents: true` + `partialPrefetching: true` (see [next.config.ts](next.config.ts)) |
+| Styling            | **Tailwind CSS v4.3** (CSS-first config, no `tailwind.config.*`)                     |
+| CSS pipeline       | Turbopack loader `@tailwindcss/turbopack` set in `turbopack.rules` (no PostCSS config) |
+| Bundler            | Turbopack (Next 16 default for `next dev` / `next build`)                           |
+| Fonts              | `next/font/google`: Geist & Geist Mono, exposed as CSS variables                     |
+| Images             | `next/image`, static files in `public/`                                             |
+| Lint               | ESLint 10 flat config: `eslint-config-next/core-web-vitals` + `/typescript`          |
+| Path alias         | `@/*` → repo root (e.g. `@/components/ui/button`)                                   |
+
+Scripts: `npm run dev`, `npm run build`, `npm run lint`.
+
+**This is not the Next.js from your training data.** Before writing Next.js code, read the
+relevant guide in `node_modules/next/dist/docs/` (for example `app/getting-started/css.md`,
+`app/getting-started/images.md`, `app/getting-started/fonts.md`,
+`app/guides/adopting-partial-prefetching.md`).
+
+---
+
+## 2. Design tokens
+
+### Where they live
+All tokens live in **[app/globals.css](app/globals.css)**. Tailwind v4 reads theme config from CSS
+`@theme` blocks, not from a JS config file. Don't create `tailwind.config.js`.
+
+```css
+@import "tailwindcss";
+
+:root {                         /* 1. raw brand values + semantic roles */
+  --solemi-midnight: #111735;
+  --solemi-canvas: #ece7e1;
+  /* … */
+  --background: var(--solemi-canvas);
+  --foreground: #000000;
+}
+
+@theme inline {                 /* 2. expose as Tailwind utilities */
+  --color-background: var(--background);    /* → bg-background */
+  --color-midnight: var(--solemi-midnight); /* → bg-midnight, text-midnight */
+  --font-display: var(--font-merriweather); /* → font-display */
+  --text-heading: 1.6875rem;                /* → text-heading (27px, bold) */
+  --text-heading--font-weight: 700;
+  --radius-card: 1.3125rem;                 /* → rounded-card (21px) */
+}
+```
+
+### How it works (no build-time transformation)
+There is no Style Dictionary or token pipeline. Tokens go through three plain CSS layers:
+1. **Raw brand variables** (`--solemi-*`) and **semantic roles** (`--background`, …) on `:root`.
+2. **`@theme inline`** maps them into Tailwind namespaces (`--color-*`, `--font-*`, `--spacing-*`,
+   `--radius-*`, `--text-*`, `--shadow-*`, `--breakpoint-*` …). `inline` makes the utility emit
+   `var(--background)` so theme switching works at runtime.
+3. **Utilities** (`bg-background`, `font-mono`, …) are generated automatically.
+
+### Rules for adding tokens from Figma
+- Before writing code, pull Figma variables with `get_variable_defs`. **Map each one to an
+  existing token first.** Add a new token only when nothing matches.
+- Add new tokens in **both** places: the raw value in `:root` and the mapping in `@theme inline`.
+- Name tokens semantically after the Figma variable's role, not its value: `--color-surface-muted`,
+  `--color-border-subtle`, `--radius-card`. Avoid names like `--color-gray-100`.
+  Convert Figma `Color/Surface/Muted` → `--color-surface-muted` (kebab-case, collection prefix dropped).
+- Spacing: Tailwind v4 derives every spacing utility from `--spacing` (default `0.25rem`). Figma
+  values on a 4px grid map straight to the default scale (`16px` → `p-4`). Add a named
+  `--spacing-*` token only for off-grid values that come up again and again.
+- Static (non-themed) tokens can go directly in a plain `@theme { … }` block with literal values.
+
+### Known starter debt (fix when you first touch it)
+- The starter [app/page.tsx](app/page.tsx) still uses raw palette classes (`zinc-*`, `bg-black`),
+  `dark:` variants and arbitrary values (`hover:bg-[#383838]`). **Don't copy this pattern.**
+  Replace the page using the style guide tokens.
+
+---
+
+## 3. Components
+
+### Where they go (convention to adopt)
+```
+components/
+  ui/            # design-system primitives that mirror Figma library components
+    button.tsx   #   (Button, Input, Card, Badge, …), one component per file
+  icons/         # React SVG icon components (see §5)
+  <feature>/     # composed, feature-specific pieces (e.g. components/checkout/summary.tsx)
+lib/
+  cn.ts          # className merge helper (add when first needed)
+app/
+  (group)/…      # routes; colocate route-only components in a `_components/` folder
+```
+- Import with the alias: `import { Button } from "@/components/ui/button"`.
+- File names are kebab-case; component names are PascalCase; use named exports for components
+  (Next requires default exports only for `page.tsx` / `layout.tsx` / other file conventions).
+
+### Component architecture
+- **Server Components by default.** Add `"use client"` only to the smallest leaf that needs
+  state, effects, event handlers or browser APIs. Keep it out of `ui/` primitives unless the
+  primitive is interactive.
+- Map **Figma variants to typed props** and keep the class lookups in a plain object. Don't add a
+  variant library unless the user asks for one.
+
+```tsx
+// components/ui/button.tsx
+import type { ComponentProps } from "react";
+
+const variants = {
+  primary: "bg-foreground text-background hover:opacity-90",
+  secondary: "border border-foreground/10 hover:bg-foreground/5",
+} as const;
+
+const sizes = {
+  md: "h-12 px-5 text-base",
+  sm: "h-9 px-3 text-sm",
+} as const;
+
+type ButtonProps = ComponentProps<"button"> & {
+  variant?: keyof typeof variants;
+  size?: keyof typeof sizes;
+};
+
+export function Button({ variant = "primary", size = "md", className = "", ...props }: ButtonProps) {
+  return (
+    <button
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors ${variants[variant]} ${sizes[size]} ${className}`}
+      {...props}
+    />
+  );
+}
+```
+- Spread native props (`ComponentProps<"button">`) so primitives stay accessible and composable.
+- Pages and layouts get typed props from Next's global helpers: `PageProps<"/route">` and
+  `LayoutProps<"/route">` (already used in [app/layout.tsx](app/layout.tsx)).
+- **Cache Components is on.** A component that reads `cookies()`, `headers()`, `params`,
+  `searchParams` or uncached data must sit inside `<Suspense>`, or use `"use cache"`. Otherwise
+  the build/dev overlay reports it. Purely presentational Figma components aren't affected.
+
+### Documentation / Storybook
+None exists. If Code Connect is set up later, put `*.figma.tsx` files next to the component
+(`components/ui/button.figma.tsx`).
+
+---
+
+## 4. Assets
+
+- **Storage:** static files go in [public/](public/) and are referenced by root-relative URL
+  (`/hero.png`). Images used by a single component can instead be imported statically
+  (`import hero from "./hero.png"`). That gives automatic width/height/blur placeholder.
+- **Always render raster images with `next/image`**, with `alt` and either a static import or
+  explicit `width`/`height` (or `fill` inside a sized `relative` parent). Add `priority` to
+  the above-the-fold hero/LCP image.
+- **Figma MCP asset URLs** (e.g. `http://localhost:3845/assets/…`) are temporary. **Download each
+  one into `public/` (or next to the component) and reference the local copy.** Never ship
+  localhost or Figma CDN URLs.
+- Organise as `public/images/<feature>/…` and `public/icons/…` (non-component icons only).
+  Use kebab-case file names.
+- **Optimization:** `next/image` serves resized WebP/AVIF on demand. Default `quality` is 75, and
+  Next 16 accepts only the values listed in `images.qualities`. To use another quality, add it to
+  `next.config.ts` first. SVGs are passed through un-optimized automatically. Don't enable
+  `dangerouslyAllowSVG`.
+- **Remote images / CDN:** none configured. Allowing a remote host means adding
+  `images.remotePatterns` in [next.config.ts](next.config.ts). Don't add one without asking.
+
+---
+
+## 5. Icons
+
+- **Current state:** the only SVGs are starter assets in `public/` (`next.svg`, `vercel.svg`,
+  `file.svg`, `globe.svg`, `window.svg`), rendered with `<Image>` and toggled with `dark:invert`.
+  There's no icon package.
+- **Convention for Figma icons:** turn each one into a React component in `components/icons/`
+  so it inherits color and size from CSS:
+
+```tsx
+// components/icons/arrow-right-icon.tsx
+import type { SVGProps } from "react";
+
+export function ArrowRightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
+         aria-hidden="true" {...props}>
+      <path d="M5 12h14M13 5l7 7-7 7" />
+    </svg>
+  );
+}
+
+// usage
+<ArrowRightIcon className="size-4 text-foreground" />
+```
+- Naming: file `kebab-case-icon.tsx`, export `PascalCaseIcon`. Name it after the Figma icon's
+  meaning without the size suffix (`Icon/Arrow Right/24` → `ArrowRightIcon`).
+- Swap hard-coded fills/strokes for `currentColor`. Set size with `size-*` utilities, not
+  `width`/`height` attributes. Decorative icons get `aria-hidden`. Icon-only buttons need an
+  `aria-label`.
+- Don't add an icon library (lucide, heroicons, …) unless the user asks.
+
+---
+
+## 6. Styling
+
+- **Methodology:** Tailwind utility classes on `className`. Don't use CSS Modules,
+  styled-components or inline `style` unless there's no way around it (e.g. a computed runtime value).
+- **Global CSS:** only [app/globals.css](app/globals.css), imported once in
+  [app/layout.tsx](app/layout.tsx). It holds the Tailwind import, tokens and base element styles.
+  Use `@layer base` for element defaults and `@utility` for custom utilities. Don't put
+  component styles here.
+- **Prefer tokens over arbitrary values.** `bg-background`, not `bg-[#fff]`. Use an arbitrary
+  value (`w-[158px]`) only for one-off measurements that don't belong in the system.
+- **Dark mode:** none. The style guide is light-only, so don't use `dark:` variants. If Figma
+  adds a dark theme later, override the semantic roles (`--background` …) in `globals.css`
+  rather than adding `dark:` classes everywhere.
+- **Responsive:** mobile-first. Unprefixed classes target mobile, then layer `sm:` (40rem),
+  `md:` (48rem), `lg:` (64rem), `xl:` (80rem). Starter example:
+  `flex flex-col gap-4 sm:flex-row` and `w-full md:w-[158px]`. Map the Figma mobile frame to
+  the base classes and the desktop frame to the breakpoint overrides. Custom breakpoints go in
+  `@theme` as `--breakpoint-*`.
+- **Layout:** the root `<body>` is `min-h-full flex flex-col`. Pages fill it with `flex-1`.
+- **Fonts:** Geist (`font-sans`, `font-mono`) and Merriweather (`font-serif` / `font-display`)
+  are loaded in `layout.tsx` via `next/font` and exposed as CSS variables. Add new Figma fonts the same way: `next/font` in the root layout with a
+  `variable`, mapped in `@theme inline`. Never load fonts with a `<link>` tag.
+
+---
+
+## 7. Project structure
+
+```
+solemi/
+├── app/                 # App Router: routes, layouts, route-local components
+│   ├── layout.tsx       # root layout: fonts, globals.css, <html>/<body>
+│   ├── page.tsx         # "/" (starter content, to be replaced)
+│   ├── globals.css      # Tailwind import + ALL design tokens
+│   └── favicon.ico
+├── components/          # (to create) ui/, icons/, <feature>/
+├── lib/                 # (to create) shared helpers
+├── public/              # static assets served from /
+├── next.config.ts       # cacheComponents, partialPrefetching, Tailwind Turbopack loader
+├── eslint.config.mjs
+└── tsconfig.json        # strict, alias @/* → ./
+```
+- Group routes by feature with route groups `app/(marketing)/…`, `app/(app)/…`. Folders
+  prefixed with `_` (e.g. `_components`) are excluded from routing.
+- Shared, reusable pieces → `components/`. Route-only pieces → colocated `_components/`.
+
+---
+
+## 8. Figma → code checklist
+
+0. Check the result against the **style guide (§0)**. If a design uses a color/font not in it,
+   flag it to the user instead of quietly adding it.
+1. `create_session` → `get_design_context` (load the `figma-design-to-code` skill first) and
+   `get_screenshot` for visual reference. Treat the MCP's React/Tailwind output as a
+   **reference to adapt**, not code to paste.
+2. `get_variable_defs` → map to tokens in `globals.css` and add any that are missing (§2).
+3. Reuse `components/ui/*` before creating new primitives. New primitives follow §3.
+4. Replace hex/px literals in the generated code with token utilities.
+5. Download assets into `public/` and render them with `next/image`. Turn icons into components (§4–5).
+6. Build mobile-first responsive classes (§6). Keep `"use client"` at the leaves.
+7. Run `npm run lint` and `npm run build`, then compare against the Figma screenshot.
