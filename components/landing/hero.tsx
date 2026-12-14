@@ -1,7 +1,18 @@
 import Image from "next/image";
 import { HeroScroll } from "./hero-scroll";
 import { NightStars } from "./night-stars";
-import { FRAME_H, FRAME_W, SUN_D, SUN_END_TOP, SUN_LEFT, SUN_REST_TOP } from "./hero-scene";
+import {
+  CLOUD_LAYERS,
+  CLOUDS_VB,
+  FRAME_H,
+  FRAME_W,
+  START_DX,
+  START_DY,
+  SUN_D,
+  SUN_END_TOP,
+  SUN_LEFT,
+  SUN_REST_TOP,
+} from "./hero-scene";
 import { SiteHeader } from "./site-header";
 
 /**
@@ -16,6 +27,9 @@ import { SiteHeader } from "./site-header";
  *     from night (ink → midnight) to a day sky (zenith → haze → sky blue). The night sky's
  *     stars (<NightStars>) fade out as the day sky comes in.
  *
+ * Wispy clouds (scripts/generate-clouds.py, from Figma's blocked-in banks) sit behind the
+ * buildings in two layers. They rise more slowly than the buildings (parallax) for depth.
+ *
  * The scene frame keeps Figma's 1454 × 913 proportions. It covers the panel (scales with
  * width or height, at least 1000px wide), is anchored to the bottom and cropped around the center.
  * Skyline: scripts/generate-skyline.py (opaque faces, so the sun passes behind them).
@@ -23,8 +37,8 @@ import { SiteHeader } from "./site-header";
 const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
 
 // Pre-load offset of the buildings + sun group, as a share of the frame (translate % uses own box).
-const START_X = pct(-28, FRAME_W);
-const START_Y = pct(368, FRAME_H);
+const START_X = pct(START_DX, FRAME_W);
+const START_Y = pct(START_DY, FRAME_H);
 
 // Sun geometry lives in hero-scene.ts. It peeks up from the gap at rest and ends fully visible in it.
 const SUN_RISE = pct(SUN_REST_TOP - SUN_END_TOP, SUN_D); // translate % of the sun's own height
@@ -54,6 +68,33 @@ export function Hero() {
         // Anchored to the bottom, and lowered on short, wide screens so the sun clears the headline
         style={{ bottom: "calc(var(--scene-drop, 0px) * -1)" }}
       >
+        {/* Clouds: behind the buildings and sun, rising slower than the buildings */}
+        {CLOUD_LAYERS.map((layer) => (
+          <div
+            key={layer.src}
+            className="absolute inset-0 will-change-transform"
+            style={{
+              transform: `translate(calc(${pct(-START_DX * layer.parallax, FRAME_W)} * var(--hero-a, 0)), calc(${pct(-START_DY * layer.parallax, FRAME_H)} * var(--hero-a, 0)))`,
+              opacity: `calc(${layer.night} + ${layer.day - layer.night} * var(--hero-l, 0))`,
+            }}
+          >
+            <Image
+              src={layer.src}
+              alt=""
+              width={CLOUDS_VB.w}
+              height={CLOUDS_VB.h}
+              priority
+              className="absolute max-w-none"
+              style={{
+                left: pct(CLOUDS_VB.x, FRAME_W),
+                top: pct(CLOUDS_VB.y, FRAME_H),
+                width: pct(CLOUDS_VB.w, FRAME_W),
+                height: pct(CLOUDS_VB.h, FRAME_H),
+              }}
+            />
+          </div>
+        ))}
+
         {/* Buildings + sun move together in phase 1 */}
         <div
           className="absolute inset-0 will-change-transform"

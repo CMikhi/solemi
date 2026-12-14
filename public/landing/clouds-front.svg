@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2060" height="1200" viewBox="-300 100 2060 1200">
+<defs>
+  <linearGradient id="shade-front" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="980">
+    <stop offset="0" stop-color="#fff"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0.7"/>
+  </linearGradient>
+  <filter id="cloud-front-0" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0182" numOctaves="3" seed="4715" result="grain"/>
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="124" xChannelSelector="R" yChannelSelector="G" result="mass"/>
+    <feGaussianBlur in="mass" stdDeviation="1.6" result="block"/>
+    <feGaussianBlur in="block" stdDeviation="28" result="field"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.0019 0.024" numOctaves="4" seed="37" result="streaks"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.0032" numOctaves="2" seed="13" result="warp"/>
+    <feDisplacementMap in="streaks" in2="warp" scale="140" xChannelSelector="R" yChannelSelector="G" result="curved"/>
+    <feColorMatrix in="curved" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.2 0 0 0 -1.6" result="wisps"/>
+    <feComposite in="wisps" in2="field" operator="in" result="strands"/>
+    <feColorMatrix in="strands" type="matrix" values="0 0 0 0 0.910  0 0 0 0 0.925  0 0 0 0 1.000  0 0 0 0.6 0" result="fringe"/>
+    <feColorMatrix in="block" type="matrix" values="0 0 0 0 0.910  0 0 0 0 0.925  0 0 0 0 1.000  0 0 0 1 0" result="body"/>
+    <feMerge><feMergeNode in="fringe"/><feMergeNode in="body"/></feMerge>
+  </filter>
+  <filter id="cloud-front-1" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0182" numOctaves="3" seed="4715" result="grain"/>
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="124" xChannelSelector="R" yChannelSelector="G" result="mass"/>
+    <feGaussianBlur in="mass" stdDeviation="1.6" result="block"/>
+    <feGaussianBlur in="block" stdDeviation="28" result="field"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.0019 0.024" numOctaves="4" seed="41" result="streaks"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.0032" numOctaves="2" seed="17" result="warp"/>
+    <feDisplacementMap in="streaks" in2="warp" scale="140" xChannelSelector="R" yChannelSelector="G" result="curved"/>
+    <feColorMatrix in="curved" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.2 0 0 0 -1.6" result="wisps"/>
+    <feComposite in="wisps" in2="field" operator="in" result="strands"/>
+    <feColorMatrix in="strands" type="matrix" values="0 0 0 0 0.910  0 0 0 0 0.925  0 0 0 0 1.000  0 0 0 0.6 0" result="fringe"/>
+    <feColorMatrix in="block" type="matrix" values="0 0 0 0 0.910  0 0 0 0 0.925  0 0 0 0 1.000  0 0 0 1 0" result="body"/>
+    <feMerge><feMergeNode in="fringe"/><feMergeNode in="body"/></feMerge>
+  </filter>
+</defs>
+  <g filter="url(#cloud-front-0)" transform="rotate(34 260 760)">
+    <g transform="rotate(-34 260 760) translate(-231.08 174.97)">
+      <path d="M191 228C253.027 228 304.826 311.823 317.192 423.534C325.505 419.36 334.965 417 345 417C378.137 417 405 442.744 405 474.5C405 478.785 404.51 482.961 403.582 486.979C487.904 481.781 563.37 521.888 586.468 591.138C591.969 607.63 594.101 624.583 593.205 641.471C645.875 603.603 726.243 596.874 801.184 630.109C904.68 676.01 958.632 780.75 921.688 864.052C884.743 947.354 770.894 977.674 667.397 931.773C587.925 896.528 537.667 826.589 535.344 758.303C511.047 781.546 480.064 800.564 444.206 812.523C337.136 848.235 227.047 807.56 197.802 721.661C195.549 721.885 193.282 722 191 722C119.755 722 62 611.414 62 475C62 338.586 119.755 228 191 228Z" fill="url(#shade-front)"/>
+    </g>
+  </g>
+  <g filter="url(#cloud-front-1)" transform="rotate(-26 1250 760)">
+    <g transform="rotate(26 1250 760) translate(-231.08 174.97)">
+      <path d="M1668.36 299.524C1727.1 288.189 1786.14 338.159 1800.22 411.136C1809.9 461.279 1795.83 509.237 1767.02 538.016C1786.07 557.861 1802.43 582.013 1814.59 609.682C1860.13 713.335 1829.42 827.08 1745.99 863.738C1671.17 896.614 1579.36 856.323 1528.36 772.894C1515.02 787.938 1497.39 799.728 1476.58 806.218C1443.49 816.538 1409.38 811.266 1382.64 794.615C1370.71 801.158 1356.18 805 1340.5 805C1305.47 805 1276.16 785.827 1268.79 760.163C1258.47 768.189 1245.32 773 1231 773C1197.86 773 1171 747.256 1171 715.5C1171 683.744 1197.86 658 1231 658C1260.63 658 1285.24 678.579 1290.12 705.634C1301.68 697.114 1316.77 691.494 1333.5 690.258C1339.26 649.311 1368.8 612.891 1412.08 599.395C1440.79 590.44 1470.27 593.223 1495.03 604.992C1504.98 552.395 1534.98 508.625 1581.06 488.376C1586.12 486.152 1591.26 484.264 1596.46 482.7C1592.6 473.104 1589.56 462.892 1587.5 452.184C1573.42 379.207 1609.62 310.859 1668.36 299.524Z" fill="url(#shade-front)"/>
+    </g>
+  </g>
+</svg>

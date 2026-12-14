@@ -109,6 +109,14 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
     (not star shapes) in `mist`, behind the buildings. They fade out by the time the day sky is
     55% in. About a third twinkle (`animate-twinkle`, motion-safe only). Positions are seeded,
     so they're the same on every render.
+  - **Clouds:** two layers of solid, blocky cloud banks in `mist` (`public/landing/clouds-back.svg`
+    and `clouds-front.svg`) behind the buildings. They're the shapes of Figma's blocked-in banks
+    (pre-load frame, "Group 14", exported to `scripts/assets/clouds-figma.svg`), with the same
+    ragged-edge noise texture as in Figma and a light fringe of wispy streaks. They're generated
+    by `scripts/generate-clouds.py`. As the buildings rise, the back layer rises at 0.3× their
+    speed and the front layer at 0.55× (parallax). Each fades from a faint night opacity (close
+    to Figma's dark navy banks) to lighter day clouds. Layer settings are in `CLOUD_LAYERS` in
+    `hero-scene.ts`, and the look (edge softness, shading, wisps) is in `STYLE` in the script.
   - **Sky:** as the sun rises it fades from night (ink → midnight) to a day sky: `zenith` at
     the top, `haze` at 30%, then solid `sky` from 70% down. Keep the area behind the nav and
     headline at `haze` or darker. `sky` against `mist` text is only about 2:1 contrast.

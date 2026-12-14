@@ -5,6 +5,22 @@
 export const FRAME_W = 1454;
 export const FRAME_H = 913.256;
 
+/** Pre-load offset of the buildings + sun (Figma landing-page-pre-load, node 104:35). */
+export const START_DX = -28;
+export const START_DY = 368;
+
+/**
+ * Cloud layers (scripts/generate-clouds.py): solid `mist` banks with ragged edges, drawn in
+ * pre-load frame coordinates inside viewBox CLOUDS_VB. As the buildings rise, each layer rises by `parallax` × the buildings'
+ * travel, which makes the clouds read as farther away. Opacity goes from `night` to `day` as
+ * the sky lightens.
+ */
+export const CLOUDS_VB = { x: -300, y: 100, w: 2060, h: 1200 };
+export const CLOUD_LAYERS = [
+  { src: "/landing/clouds-back.svg", parallax: 0.3, night: 0.06, day: 0.3 },
+  { src: "/landing/clouds-front.svg", parallax: 0.55, night: 0.09, day: 0.42 },
+] as const;
+
 /**
  * Largest sun that fits fully in the gap between the left building's side edge and the right
  * building's left edge (x 896) at the end of the animation, with a 6-unit margin, and where
