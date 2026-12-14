@@ -4,9 +4,9 @@
 
 Read these rules before turning a Figma design (via the Figma MCP server) into code in this repo.
 
-> **Current state:** a fresh `create-next-app` scaffold. It has no component library, no icon set,
-> no Storybook and no tests yet. The "Rules" below set the conventions to follow as those get
-> added. Where the starter already does something, the rules follow it.
+> **Current state:** one page (the landing page) with brand and landing components. There's no
+> generic `ui/` component library, no Storybook and no tests yet. The rules below set the
+> conventions to follow as those get added.
 
 ---
 
@@ -21,6 +21,10 @@ Figma frame has changed, update the tokens in `app/globals.css` and this section
 Where the guide says nothing (e.g. the body font), follow the closest thing the guide
 does define and **ask the user** rather than inventing a new direction.
 
+The **landing page** ([Figma node `104:527`](https://www.figma.com/design/SorUBQhZtZfZx9bBPsbLkt/Solemi?node-id=104-527))
+is the second reference. It set the UI font, type scale, card and shadow styles below. New
+pages should look like they belong with it.
+
 ### Colors (Figma has no variables yet, so these are the raw swatches)
 | Token / utility        | Hex       | Where it shows up in the guide                       |
 | ---------------------- | --------- | ---------------------------------------------------- |
@@ -31,34 +35,58 @@ does define and **ask the user** rather than inventing a new direction.
 | `sunset`               | `#fe8309` | swatch 5: orange of the logo sun                     |
 | `sun`                  | `#f9c74a` | swatch 6: yellow of the logo sun                     |
 | `sand`                 | `#f8dcaa` | swatch 7                                             |
+| `twilight`             | `#3c345b` | landing page: decorative blocks, gradient mid-stop   |
+| `haze`                 | `#547195` | landing page: about-section gradient end             |
 | `canvas` / `background`| `#ece7e1` | warm off-white page backdrop                         |
 | `surface`              | `#ffffff` | cards                                                |
 | `mist`                 | `#e8ecff` | logo letter "S" on midnight                          |
-| `foreground`           | `#000000` | headings/text                                        |
+| `foreground`           | `#111735` | default text color (= midnight)                      |
 
 The swatch names are ours. Figma leaves them unnamed, so if it names them later, rename the
-tokens to match. Use only these colors. **Don't use Tailwind's default palette** (`zinc-*`,
+tokens to match. `twilight` and `haze` come from the landing page, not the style guide
+swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc-*`,
 `gray-*`, `blue-*` …) and don't use one-off hex values.
 
 ### Typography
-- **Merriweather** (`font-serif` / `font-display`) is the brand face. Section headings are
-  Merriweather Bold 27px → `font-display text-heading` (weight comes from the token). The
-  logo letter is Merriweather Black (900), tracking −2%.
-- The guide's Typography card is still empty: no body face or type scale yet. Until it's filled
-  in, body copy uses `font-sans` (Geist, the default), and other sizes need confirming with
-  the user before you add them.
+- **Schibsted Grotesk** (`font-sans`, the default) is the UI and body face. It came from the
+  landing page, because the style guide's Typography card is still empty. Scale (all tracking −2%):
+
+  | Utility        | Size  | Weight   | Use                                  |
+  | -------------- | ----- | -------- | ------------------------------------ |
+  | `text-display` | 80px (fluid, min 48px) | 600 | hero headline       |
+  | `text-title`   | 50px (fluid, min 36px) | 600 | section titles      |
+  | `text-subtitle`| 30px  | 600      | step headings                        |
+  | `text-lead`    | 20px  | 400      | body copy                            |
+  | `text-body`    | 16px / 19.09px | 400 | nav, email text                 |
+  | `text-caption` | 13px / 19.09px | 400 | meta, usually `text-midnight/73` |
+
+  Weight, tracking and line-height come with each token, so don't add `font-*`/`tracking-*`.
+  Ask before adding sizes outside this scale.
+- **Merriweather** (`font-display`) is the brand face. It's only for the logo lettering
+  (`text-logo`, Black 900) and style-guide headings (`text-heading`, Bold 27px).
 
 ### Surfaces & shape
-- Page: `bg-background` (canvas `#ece7e1`). Content sits on white cards:
-  `bg-surface rounded-card` (21px radius), no border, no shadow.
-- Swatches and logo tiles are square-cornered. Only cards are rounded so far.
+- Page: `bg-background` (canvas `#ece7e1`). Content sits on white `bg-surface` cards.
+- Card treatments:
+  - Style guide panels: `rounded-card` (21px), no border, no shadow.
+  - Landing page content cards and callouts: `rounded-md` (6px) `border border-black/15 shadow-card`.
+  - Large feature card: `rounded-tile shadow-card-raised`.
+  - Decorative color blocks: `rounded-tile` (4.6px) in `midnight`, `midnight/73` or `twilight`.
+- Dark bands use `bg-midnight` with `text-mist`. The hero is a vertical `ink → midnight`
+  gradient.
 - Light theme only. There's no dark mode in the guide, so don't add `dark:` variants.
 
 ### Logo
 - **Mark:** a Merriweather Black "S" in `mist` on a `midnight` square, with an orange-to-yellow
   sun circle overlapping its lower right. The sun graphic is saved at
   [public/brand/logo-sun.svg](public/brand/logo-sun.svg) (48×48). Use that file and don't redraw it.
-- **Wordmark:** only a placeholder (`midnight` 301×105 block) exists in Figma. Don't invent one.
+- **Wordmark:** "S" + sun + "lemi". The sun stands in for the "o" in Merriweather Black, `mist`
+  on dark backgrounds. Use [`<SolemiLogo />`](components/brand/solemi-logo.tsx). The
+  style guide's large wordmark slot is still a placeholder.
+- **Avatar:** 40px midnight circle with "S" and sun: [`<SolemiAvatar />`](components/brand/solemi-avatar.tsx).
+- **Hero art:** the "fake-buildings" lines are outlines of buildings seen from below at an
+  angle, with the sun rising between them. Use the exported SVGs in `public/landing/` and don't
+  redraw them.
 
 ---
 
@@ -71,7 +99,7 @@ tokens to match. Use only these colors. **Don't use Tailwind's default palette**
 | Styling            | **Tailwind CSS v4.3** (CSS-first config, no `tailwind.config.*`)                     |
 | CSS pipeline       | Turbopack loader `@tailwindcss/turbopack` set in `turbopack.rules` (no PostCSS config) |
 | Bundler            | Turbopack (Next 16 default for `next dev` / `next build`)                           |
-| Fonts              | `next/font/google`: Geist & Geist Mono, exposed as CSS variables                     |
+| Fonts              | `next/font/google`: Schibsted Grotesk (`font-sans`) + Merriweather (`font-display`) |
 | Images             | `next/image`, static files in `public/`                                             |
 | Lint               | ESLint 10 flat config: `eslint-config-next/core-web-vitals` + `/typescript`          |
 | Path alias         | `@/*` → repo root (e.g. `@/components/ui/button`)                                   |
@@ -132,10 +160,9 @@ There is no Style Dictionary or token pipeline. Tokens go through three plain CS
   `--spacing-*` token only for off-grid values that come up again and again.
 - Static (non-themed) tokens can go directly in a plain `@theme { … }` block with literal values.
 
-### Known starter debt (fix when you first touch it)
-- The starter [app/page.tsx](app/page.tsx) still uses raw palette classes (`zinc-*`, `bg-black`),
-  `dark:` variants and arbitrary values (`hover:bg-[#383838]`). **Don't copy this pattern.**
-  Replace the page using the style guide tokens.
+### Arbitrary values
+The landing page keeps exact Figma pixel offsets (e.g. `pt-[47px]`, `left-[1044px]`) for layout
+fidelity. That's fine for one-off positions. Colors, type, radii and shadows always come from tokens.
 
 ---
 
@@ -229,11 +256,13 @@ None exists. If Code Connect is set up later, put `*.figma.tsx` files next to th
 
 ## 5. Icons
 
-- **Current state:** the only SVGs are starter assets in `public/` (`next.svg`, `vercel.svg`,
-  `file.svg`, `globe.svg`, `window.svg`), rendered with `<Image>` and toggled with `dark:invert`.
-  There's no icon package.
-- **Convention for Figma icons:** turn each one into a React component in `components/icons/`
-  so it inherits color and size from CSS:
+- **Current state:** Figma-exported SVGs are saved as files and rendered with `next/image` so
+  the asset stays exact. Brand marks are in `public/brand/`. Landing art and icons
+  (e.g. `chevron-down.svg`, already `mist` colored) are in `public/landing/`. There's no icon package.
+- **Exported Figma assets:** download them (§4) and use the file as-is. Don't redraw them or
+  inline their paths.
+- **Icons that must change color with CSS** (e.g. the same glyph in several colors): make them a
+  React component in `components/icons/` with `currentColor`:
 
 ```tsx
 // components/icons/arrow-right-icon.tsx
@@ -279,7 +308,7 @@ export function ArrowRightIcon(props: SVGProps<SVGSVGElement>) {
   the base classes and the desktop frame to the breakpoint overrides. Custom breakpoints go in
   `@theme` as `--breakpoint-*`.
 - **Layout:** the root `<body>` is `min-h-full flex flex-col`. Pages fill it with `flex-1`.
-- **Fonts:** Geist (`font-sans`, `font-mono`) and Merriweather (`font-serif` / `font-display`)
+- **Fonts:** Schibsted Grotesk (`font-sans`) and Merriweather (`font-serif` / `font-display`)
   are loaded in `layout.tsx` via `next/font` and exposed as CSS variables. Add new Figma fonts the same way: `next/font` in the root layout with a
   `variable`, mapped in `@theme inline`. Never load fonts with a `<link>` tag.
 
@@ -291,10 +320,12 @@ export function ArrowRightIcon(props: SVGProps<SVGSVGElement>) {
 solemi/
 ├── app/                 # App Router: routes, layouts, route-local components
 │   ├── layout.tsx       # root layout: fonts, globals.css, <html>/<body>
-│   ├── page.tsx         # "/" (starter content, to be replaced)
+│   ├── page.tsx         # "/" landing page: Hero → HowWeHelp → OurWork
 │   ├── globals.css      # Tailwind import + ALL design tokens
 │   └── favicon.ico
-├── components/          # (to create) ui/, icons/, <feature>/
+├── components/
+│   ├── brand/           # SolemiLogo, SolemiAvatar
+│   └── landing/         # Hero, SiteHeader, HowWeHelp, EmailCard, OurWork
 ├── lib/                 # (to create) shared helpers
 ├── public/              # static assets served from /
 ├── next.config.ts       # cacheComponents, partialPrefetching, Tailwind Turbopack loader

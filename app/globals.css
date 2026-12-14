@@ -17,6 +17,10 @@
   --solemi-sun: #f9c74a;
   --solemi-sand: #f8dcaa;
 
+  /* Additional colors introduced by the landing page (node 104:527) */
+  --solemi-twilight: #3c345b; /* decorative blocks, about-section gradient */
+  --solemi-haze: #547195; /* about-section gradient end */
+
   /* Supporting neutrals used in the style guide frame */
   --solemi-canvas: #ece7e1; /* warm page backdrop */
   --solemi-surface: #ffffff; /* cards */
@@ -24,7 +28,7 @@
 
   /* Semantic roles */
   --background: var(--solemi-canvas);
-  --foreground: #000000;
+  --foreground: var(--solemi-midnight); /* landing-page text color */
 }
 
 @theme inline {
@@ -41,24 +45,63 @@
   --color-sunset: var(--solemi-sunset);
   --color-sun: var(--solemi-sun);
   --color-sand: var(--solemi-sand);
+  --color-twilight: var(--solemi-twilight);
+  --color-haze: var(--solemi-haze);
   --color-canvas: var(--solemi-canvas);
   --color-mist: var(--solemi-mist);
 
   /* Typography */
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-schibsted-grotesk); /* UI + body (landing page) */
   --font-serif: var(--font-merriweather);
-  --font-display: var(--font-merriweather);
+  --font-display: var(--font-merriweather); /* brand / logo face */
+
+  /* Type scale. Schibsted Grotesk, tracking -2% throughout (landing page) */
+  --text-display: clamp(3rem, 5.5vw, 5rem); /* 80px hero headline */
+  --text-display--line-height: normal;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 600;
+  --text-title: clamp(2.25rem, 3.44vw, 3.125rem); /* 50px section titles */
+  --text-title--line-height: normal;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 600;
+  --text-subtitle: 1.875rem; /* 30px */
+  --text-subtitle--line-height: normal;
+  --text-subtitle--letter-spacing: -0.02em;
+  --text-subtitle--font-weight: 600;
+  --text-lead: 1.25rem; /* 20px body copy */
+  --text-lead--line-height: normal;
+  --text-lead--letter-spacing: -0.02em;
+  --text-body: 1rem; /* 16px nav / email text */
+  --text-body--line-height: 1.19325; /* 19.092px */
+  --text-body--letter-spacing: -0.02em;
+  --text-caption: 0.8125rem; /* 13px meta, e.g. "To: You" */
+  --text-caption--line-height: 1.46862; /* 19.092px */
+  --text-caption--letter-spacing: -0.02em;
+
+  /* Merriweather Black logo lettering (23.865px) */
+  --text-logo: 1.49156rem;
+  --text-logo--line-height: 1;
+  --text-logo--letter-spacing: -0.02em;
+  --text-logo--font-weight: 900;
 
   /* Section heading from the style guide: Merriweather Bold 27px */
   --text-heading: 1.6875rem;
   --text-heading--font-weight: 700;
 
+  /* Elevation */
+  --shadow-card: 0 4px 4px 0 rgb(0 0 0 / 0.15); /* email cards, callouts */
+  --shadow-card-raised: 0 4px 4px 0 rgb(0 0 0 / 0.25); /* feature card */
+
+  /* Decorative block radius (4.618px) */
+  --radius-tile: 0.28863rem;
+
   /* Card radius from the style guide (21px) */
   --radius-card: 1.3125rem;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
 }
