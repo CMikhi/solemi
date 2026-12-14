@@ -37,6 +37,7 @@ pages should look like they belong with it.
 | `sand`                 | `#f8dcaa` | swatch 7                                             |
 | `twilight`             | `#3c345b` | landing page: decorative blocks, gradient mid-stop   |
 | `haze`                 | `#547195` | landing page: about-section gradient end             |
+| `zenith`               | haze + 25% midnight | hero day sky, top (behind nav + headline) |
 | `canvas` / `background`| `#ece7e1` | warm off-white page backdrop                         |
 | `surface`              | `#ffffff` | cards                                                |
 | `mist`                 | `#e8ecff` | logo letter "S" on midnight                          |
@@ -104,7 +105,9 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
     the largest circle that fits the gap. Keep `SUN_SCALE` ≤ 1 so the sun never overlaps a
     building at the end. On short, wide screens
     `--scene-drop` lowers the whole scene so the sun stays at least 24px below the headline.
-  - **Sky:** it fades toward the midnight → twilight → haze gradient as the sun rises.
+  - **Sky:** as the sun rises it fades from night (ink → midnight) to a day sky: `zenith` at
+    the top, `haze` at 30%, then solid `sky` from 70% down. Keep the area behind the nav and
+    headline at `haze` or darker. `sky` against `mist` text is only about 2:1 contrast.
   - **How it's driven:** the state comes from the CSS variables `--hero-a`, `--hero-b`,
     `--hero-l` and `--scene-drop`. The tunable constants are at the top of `hero-scroll.tsx`.
   - **Reduced motion:** with `prefers-reduced-motion`, the hero isn't pinned and shows the final state.

@@ -20,6 +20,8 @@
   /* Additional colors introduced by the landing page (node 104:527) */
   --solemi-twilight: #3c345b; /* decorative blocks, about-section gradient */
   --solemi-haze: #547195; /* about-section gradient end */
+  /* Deep day-sky blue for the top of the hero's daytime sky (keeps light text readable) */
+  --solemi-zenith: color-mix(in oklab, var(--solemi-haze), var(--solemi-midnight) 25%);
 
   /* Supporting neutrals used in the style guide frame */
   --solemi-canvas: #ece7e1; /* warm page backdrop */
@@ -47,6 +49,7 @@
   --color-sand: var(--solemi-sand);
   --color-twilight: var(--solemi-twilight);
   --color-haze: var(--solemi-haze);
+  --color-zenith: var(--solemi-zenith);
   --color-canvas: var(--solemi-canvas);
   --color-mist: var(--solemi-mist);
 

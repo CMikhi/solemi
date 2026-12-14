@@ -12,7 +12,7 @@ import { SiteHeader } from "./site-header";
  *  2. Scrolling raises them to their resting position (Figma landing-page-main).
  *  3. The sun then rises out from behind the buildings and ends fully visible in the gap
  *     between the left and right building (just under half the screen), while the sky fades
- *     from ink → midnight toward the midnight → twilight → haze gradient.
+ *     from night (ink → midnight) to a day sky (zenith → haze → sky blue).
  *
  * The scene frame keeps Figma's 1454 × 913 proportions. It covers the panel (scales with
  * width or height, at least 1000px wide), is anchored to the bottom and cropped around the center.
@@ -33,10 +33,11 @@ export function Hero() {
       className="relative h-[260svh] motion-reduce:h-auto"
       panelClassName="sticky top-0 isolate h-svh min-h-[560px] overflow-hidden bg-linear-to-b from-ink to-midnight [container-type:size] motion-reduce:[--hero-a:1] motion-reduce:[--hero-b:1] motion-reduce:[--hero-l:1]"
     >
-      {/* Lighter dawn sky, faded in as the sun rises */}
+      {/* Day sky, faded in as the sun rises: deep blue overhead (keeps the nav and headline
+          readable), lightening to the brand sky blue from 70% down */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-linear-to-b from-midnight via-twilight via-[41.827%] to-haze to-[98.558%]"
+        className="absolute inset-0 -z-20 bg-linear-to-b from-zenith via-haze via-30% to-sky to-70%"
         style={{ opacity: "var(--hero-l, 0)" }}
       />
 
