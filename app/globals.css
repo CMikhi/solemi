@@ -95,6 +95,18 @@
   --shadow-card: 0 4px 4px 0 rgb(0 0 0 / 0.15); /* email cards, callouts */
   --shadow-card-raised: 0 4px 4px 0 rgb(0 0 0 / 0.25); /* feature card */
 
+  /* Hero night stars: gentle twinkle */
+  --animate-twinkle: twinkle 5s ease-in-out infinite;
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
   /* Decorative block radius (4.618px) */
   --radius-tile: 0.28863rem;
 

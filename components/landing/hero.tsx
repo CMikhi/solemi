@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { HeroScroll } from "./hero-scroll";
+import { NightStars } from "./night-stars";
 import { FRAME_H, FRAME_W, SUN_D, SUN_END_TOP, SUN_LEFT, SUN_REST_TOP } from "./hero-scene";
 import { SiteHeader } from "./site-header";
 
@@ -12,7 +13,8 @@ import { SiteHeader } from "./site-header";
  *  2. Scrolling raises them to their resting position (Figma landing-page-main).
  *  3. The sun then rises out from behind the buildings and ends fully visible in the gap
  *     between the left and right building (just under half the screen), while the sky fades
- *     from night (ink → midnight) to a day sky (zenith → haze → sky blue).
+ *     from night (ink → midnight) to a day sky (zenith → haze → sky blue). The night sky's
+ *     stars (<NightStars>) fade out as the day sky comes in.
  *
  * The scene frame keeps Figma's 1454 × 913 proportions. It covers the panel (scales with
  * width or height, at least 1000px wide), is anchored to the bottom and cropped around the center.
@@ -40,6 +42,9 @@ export function Hero() {
         className="absolute inset-0 -z-20 bg-linear-to-b from-zenith via-haze via-30% to-sky to-70%"
         style={{ opacity: "var(--hero-l, 0)" }}
       />
+
+      {/* Night stars: above the sky, behind the buildings and sun */}
+      <NightStars className="-z-15" />
 
       {/* Scene frame (1454 × 913 Figma coordinates) */}
       <div

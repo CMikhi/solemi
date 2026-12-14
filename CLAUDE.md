@@ -105,6 +105,10 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
     the largest circle that fits the gap. Keep `SUN_SCALE` ≤ 1 so the sun never overlaps a
     building at the end. On short, wide screens
     `--scene-drop` lowers the whole scene so the sun stays at least 24px below the headline.
+  - **Stars:** [night-stars.tsx](components/landing/night-stars.tsx) draws about 150 tiny dots
+    (not star shapes) in `mist`, behind the buildings. They fade out by the time the day sky is
+    55% in. About a third twinkle (`animate-twinkle`, motion-safe only). Positions are seeded,
+    so they're the same on every render.
   - **Sky:** as the sun rises it fades from night (ink → midnight) to a day sky: `zenith` at
     the top, `haze` at 30%, then solid `sky` from 70% down. Keep the area behind the nav and
     headline at `haze` or darker. `sky` against `mist` text is only about 2:1 contrast.
