@@ -7,6 +7,10 @@ Based on the Figma "fake-buildings" lines (104:547), shifted into hero coordinat
 point above the frame (worm's-eye view). Windows are placed with a bilinear map over each
 face, with rows getting taller toward the bottom (closer to the viewer) and flattening
 toward a horizontal eye level below the frame.
+
+Faces are opaque (dark, sky-matched gradients) so the sun can sit *behind* the buildings
+and rise past them. The drawing extends 80px beyond the frame on each side (viewBox
+-80..1540) so the hero can slide the group sideways without exposing an edge.
 """
 import sys
 
@@ -88,18 +92,19 @@ B3_tr = meet(L7, L8)
 B3_side_tr = meet(L9, L10)
 B4_tl = meet(L14, L15)
 
-LEFT_OFF = vline((-40, 0), (-40, 1000))
-RIGHT_OFF = vline((1470, 0), (1470, 1000))
+VB_LEFT, VB_RIGHT = -80, 1540  # drawing extends past the 0..1454 frame
+LEFT_OFF = vline((VB_LEFT - 20, 0), (VB_LEFT - 20, 1000))
+RIGHT_OFF = vline((VB_RIGHT + 20, 0), (VB_RIGHT + 20, 1000))
 
 faces = {
     # name: (face geometry, kind)
-    "b1_front": face(at_x(L11, -40), B1_tr, LEFT_OFF, L12),
+    "b1_front": face(at_x(L11, VB_LEFT - 20), B1_tr, LEFT_OFF, L12),
     "b1_side": face(B1_side_tl, B1_side_tr, L12, L1),
     "b2_front": face(B2_tl, B2_tr, L1, L3),
     "b2_side": face(B2_tr, B2_side_tr, L3, L5),
     "b3_front": face(B3_tl, B3_tr, L6, L8),
     "b3_side": face(B3_tr, B3_side_tr, L8, L10),
-    "b4_front": face(B4_tl, at_x(L15, 1470), L14, RIGHT_OFF),
+    "b4_front": face(B4_tl, at_x(L15, VB_RIGHT + 20), L14, RIGHT_OFF),
 }
 
 def outline(f):
@@ -108,8 +113,9 @@ def outline(f):
 # Draw back to front: b4, b3, b1, b2 (b2 hides b1's side face, b3 is further back than b2)
 order = ["b4_front", "b3_side", "b3_front", "b1_side", "b1_front", "b2_side", "b2_front"]
 
-FILL = {"front": "#ffffff", "side": "#ffffff"}
-FILL_OP = {"front": 0.025, "side": 0.06}
+# Opaque face fills: the hero sky (ink -> midnight) with 2.5% / 6% white mixed in, top to
+# bottom of the frame. They hide the sun behind the buildings.
+FILL_STOPS = {"front": ("#080a18", "#171d3a"), "side": ("#111320", "#1f2541")}
 
 def windows(f, cols, nrows, mu=0.2, mv=0.32, skip_top=1, umin=0.0, umax=1.0):
     rb = rows(nrows)
@@ -165,20 +171,27 @@ roof.append(f"M{fmt(base)} L{fmt(tip)}")
 f3 = faces["b3_front"]
 a0, a1 = lean_up(f3, 0.18, 26)
 b0, b1 = lean_up(f3, 0.36, 26)
-roof.append(f"M{fmt(a0)} L{fmt(a1)} L{fmt(b1)} L{fmt(b0)}")
+# closed + filled so the sun can't show through it
+roof_unit = f"M{fmt(a0)} L{fmt(a1)} L{fmt(b1)} L{fmt(b0)} Z"
 
 OUT_OP, WIN_OP, LINE_OP, PAR_OP = 0.42, 0.17, 0.12, 0.26
 
 parts = []
-parts.append('<svg xmlns="http://www.w3.org/2000/svg" width="1454" height="913" viewBox="0 0 1454 913" fill="none">')
+VB_W = VB_RIGHT - VB_LEFT
+parts.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{VB_W}" height="913" viewBox="{VB_LEFT} 0 {VB_W} 913" fill="none">')
 parts.append('<style>path{vector-effect:non-scaling-stroke}</style>')
+parts.append('<defs>')
+for kind, (top, bottom) in FILL_STOPS.items():
+    parts.append(f'<linearGradient id="fill-{kind}" x1="0" y1="0" x2="0" y2="913" gradientUnits="userSpaceOnUse">'
+                 f'<stop stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>')
+parts.append('</defs>')
 parts.append('<g stroke="#fff" stroke-linejoin="round">')
 for name in order:
     f = faces[name]
     kind = "front" if name.endswith("front") else "side"
     d = detail[name]
     parts.append(f'<g id="{name}">')
-    parts.append(f'<path d="{poly(outline(f))}" fill="#fff" fill-opacity="{FILL_OP[kind]}" stroke="none"/>')
+    parts.append(f'<path d="{poly(outline(f))}" fill="url(#fill-{kind})" stroke="none"/>')
     if "win" in d:
         parts.append(f'<path d="{" ".join(d["win"])}" stroke-opacity="{WIN_OP}"/>')
     if "lines" in d:
@@ -188,6 +201,7 @@ for name in order:
     parts.append(f'<path d="{poly(outline(f))}" stroke-opacity="{OUT_OP}"/>')
     parts.append('</g>')
 parts.append(f'<path d="{" ".join(roof)}" stroke-opacity="{OUT_OP}"/>')
+parts.append(f'<path d="{roof_unit}" fill="url(#fill-front)" stroke-opacity="{OUT_OP}"/>')
 parts.append('</g></svg>')
 open(sys.argv[1], "w").write("\n".join(parts) + "\n")
 print("ok")

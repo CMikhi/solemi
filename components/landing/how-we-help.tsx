@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { EmailCard } from "./email-card";
-import { sceneFrame } from "./hero";
 
 function Divider() {
   return (
@@ -16,8 +15,8 @@ function Divider() {
 
 /**
  * "How we help refine". Figma: about-us-section (104:528).
- * A midnight → twilight → haze backdrop shows only as a 13px strip above the canvas
- * sheet. The strip also shows the bottom of the hero sun.
+ * A midnight → twilight → haze backdrop shows only as a 13px strip above the canvas sheet.
+ * (In Figma the hero sun continued into this strip. The sun now rises with scroll, so it doesn't.)
  */
 export function HowWeHelp() {
   return (
@@ -26,17 +25,6 @@ export function HowWeHelp() {
       className="relative isolate overflow-hidden bg-linear-to-b from-midnight via-twilight via-[41.827%] to-haze to-[98.558%]"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-b from-midnight/33 to-haze to-[98.558%]" />
-
-      {/* Rest of the hero sun, in the same scene frame as the hero, which sits directly above */}
-      <div aria-hidden="true" className={`${sceneFrame} bottom-full -z-10`}>
-        <Image
-          src="/landing/about-sun.svg"
-          alt=""
-          width={170.707}
-          height={309}
-          className="absolute left-[49.87%] top-[80.726%] h-auto w-[11.741%] max-w-none"
-        />
-      </div>
 
       <div className="mt-[13px] bg-canvas px-6 pb-24 pt-16 lg:px-10 lg:pb-[179px] lg:pt-[107px]">
         <div className="mx-auto grid max-w-[1373px] overflow-hidden rounded-md lg:min-h-[614px] lg:grid-cols-[618fr_755fr]">
