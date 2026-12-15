@@ -18,10 +18,10 @@ const navItems = [
 
 /**
  * Top bar. Figma: main-logo, nav-options (104:574), "Contact Us" (104:586).
- * Fixed to the top of the screen, with no background. Its spacing never changes. The logo, each
- * link and "Contact Us" switch between `mist` and `midnight` text to suit whatever is under them.
- * From the end of "How we help refine" on, it becomes a light blue bar with a bottom line
- * (<SiteHeaderBar>). Render it once per page, outside <main>.
+ * Fixed to the top of the screen. Its spacing never changes. At the very top of the page it has
+ * no background, and the logo, each link and "Contact Us" switch between `mist` and `midnight`
+ * text to suit whatever is under them. As soon as the page is scrolled it becomes a solid `night`
+ * bar with `mist` text (<SiteHeaderBar>). Render it once per page, outside <main>.
  */
 export function SiteHeader() {
   return (

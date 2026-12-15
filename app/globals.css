@@ -2,7 +2,7 @@
 
 /*
  * Screens where a scroll-pinned section ("How we help refine") fits and may animate: lg width
- * or wider, at least 704px tall (the 56px site header, its 614px card, and margins), and motion
+ * or wider, at least 704px tall (the site header, its 614px card, and margins), and motion
  * allowed. Elsewhere the section isn't pinned and shows every step open.
  */
 @custom-variant pinnable (@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 44rem));
@@ -34,6 +34,7 @@
   --solemi-canvas: #ece7e1; /* warm page backdrop */
   --solemi-surface: #ffffff; /* cards */
   --solemi-mist: #e8ecff; /* logo letterform on midnight */
+  --solemi-night: #0d1227; /* the site header's bar, once the page is scrolled */
 
   /* "What our clients see" outcome cards (landing page, node 104:776). One set per card, only for
      those illustrations: deep = glass shade + shadow, tint = the glass's solid lower part,
@@ -77,6 +78,7 @@
   --color-zenith: var(--solemi-zenith);
   --color-canvas: var(--solemi-canvas);
   --color-mist: var(--solemi-mist);
+  --color-night: var(--solemi-night);
 
   /* Outcome card illustrations only */
   --color-tide-deep: var(--solemi-tide-deep);
@@ -167,11 +169,11 @@
     }
   }
 
-  /* Space the fixed site header takes at the top (56px: its content row ends at 55px).
+  /* Space the fixed site header's content row takes at the top (it ends at 48px).
      Content that must clear it (pinned panels, anchor targets) offsets by this. */
-  --spacing-header: 3.5rem;
-  /* The site header's full height with its bar and bottom line (87px). Anchor jumps clear this. */
-  --spacing-header-bar: 5.4375rem;
+  --spacing-header: 3rem;
+  /* The site header's full height as a bar (72px). Anchor jumps clear this. */
+  --spacing-header-bar: 4.5rem;
 
   /* Decorative block radius (4.618px) */
   --radius-tile: 0.28863rem;

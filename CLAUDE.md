@@ -41,6 +41,7 @@ pages should look like they belong with it.
 | `canvas` / `background`| `#ece7e1` | warm off-white page backdrop                         |
 | `surface`              | `#ffffff` | cards                                                |
 | `mist`                 | `#e8ecff` | logo letter "S" on midnight                          |
+| `night`                | `#0d1227` | site header bar, once the page is scrolled (the user's pick) |
 | `foreground`           | `#111735` | default text color (= midnight)                      |
 | `tide-*`               | deep `#142a53`, tint `#233c5b`, pale `#d7e9fa`, accent `#acd8ff`, glow `#7ebbfc` → glow-end `#afe8ff` | "Lower expenses" outcome card (blue) |
 | `iris-*`               | deep `#231a4c`, tint `#41325e`, pale `#eae1fb`, accent `#decfff` | "Growing your team" outcome card (purple) |
@@ -158,27 +159,24 @@ Live/status dots in those panels use the brand `sunset`. Use only these colors. 
   [site-header-bar.tsx](components/landing/site-header-bar.tsx)): fixed to the top on every
   scroll position, rendered once in `app/page.tsx` outside `<main>` (not inside the hero: the
   hero panel's `container-type` would trap a fixed element).
-  - Its spacing never changes as the user scrolls: content is always 31px from the top (Figma),
-    with 31px of room below it (87px with the bottom line).
-  - **Open** (the hero, and "How we help refine" until its content has gone by): no background,
-    no blur, no gradient. It lets clicks through; only its links take them (`pointer-events-auto`).
-  - **Bar:** once the element marked `data-header-outline-after` (the "How we help refine"
-    content block) has scrolled up past the header's bottom edge, i.e. from that section's final
-    light blue on,
-    it gets a solid `haze` background (the color the section ends on) and a 1px `mist/40` bottom
-    line, nothing else. Text is `mist` on the bar, and it takes clicks. It stays for the rest of
-    the page. Scrolling back up past that point removes it.
-  - Anchor jumps clear the bar: `<html>` has `scroll-pt-header-bar` (87px). `--spacing-header`
-    (56px) is the content row, used to center the pinned content below the header.
+  - Its spacing never changes as the user scrolls: 24px above and below the 24px content row,
+    72px in all. (Figma has 31px above; the user asked for a slimmer bar.)
+  - **Open** (only at the very top of the page, `scrollY` 0): no background. It lets clicks
+    through; only its links take them (`pointer-events-auto`).
+  - **Bar** (`data-scrolled`, as soon as the page is scrolled at all): a solid `night` (`#0d1227`)
+    background that fades in, no line, `mist` text everywhere, and it takes clicks. The user's
+    call: one fixed color, shown only once the user scrolls.
+  - Anchor jumps clear the bar: `<html>` has `scroll-pt-header-bar` (72px). `--spacing-header`
+    (48px) is the content row, used to center the pinned content below the header.
   - While open, each part (logo, each nav link, "Contact Us", marked `data-tone-probe`) picks its
     own text color from the element under its center: the closest `data-header-tone` wins. `"light"` →
     `midnight` text, anything else → `mist`. Mark light surfaces `data-header-tone="light"` (the
     white `OurWork` section, the lip where it starts, the inbox panel) and dark shapes inside them
-    `data-header-tone="dark"` (the `OurWork` card illustrations). Unmarked = dark.
-  - With no background, content does show through as it scrolls under the nav, and an item
-    sitting across a light/dark edge can't match both halves.
+    `data-header-tone="dark"` (the `OurWork` card illustrations). Unmarked = dark. An item sitting
+    across a light/dark edge can't match both halves.
   - The chevron (`ChevronDownIcon`) and the logo take the text color.
-  - The hero headline's `mt-[175px]` includes the header's 55px, since the header overlays the hero.
+  - The hero headline's `mt-[175px]` is measured from the top of the screen, since the header
+    overlays the hero.
 - **"How we help refine"** ([how-we-help.tsx](components/landing/how-we-help.tsx),
   [how-we-help-scroll.tsx](components/landing/how-we-help-scroll.tsx)): the right side is an email
   thread. Figma states: `104:528` (step 1), `104:692` (step 2), `104:735` (step 3).

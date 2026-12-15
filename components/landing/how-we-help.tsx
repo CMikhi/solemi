@@ -94,8 +94,6 @@ export function HowWeHelp() {
         panelClassName="px-6 pb-24 pt-8 lg:px-0 lg:pb-[140px] lg:pt-12 pinnable:sticky pinnable:top-0 pinnable:flex pinnable:h-svh pinnable:items-center pinnable:pb-0 pinnable:pt-header"
       >
         <div
-          // data-header-outline-after: the site header's bar shows once this block is past it
-          data-header-outline-after
           // Same content edges as the site header, so the heading lines up under the logo
           className="mx-auto grid w-full max-w-[1454px] gap-12 text-mist lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16 lg:pl-[92px] lg:pr-[84px]"
         >

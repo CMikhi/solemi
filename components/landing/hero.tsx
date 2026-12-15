@@ -145,7 +145,8 @@ export function Hero() {
       <div className="px-6">
         <h1
           data-hero-headline
-          // 175px = the fixed site header's 55px (it overlays the hero) + Figma's 120px gap
+          // 175px from the top, as in Figma (the fixed site header overlays the hero; its row
+          // ends at 48px)
           className="mx-auto mt-[175px] max-w-[758px] text-center text-display text-mist"
         >
           We help rewire your company to grow.
