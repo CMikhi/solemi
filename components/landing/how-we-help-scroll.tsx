@@ -38,9 +38,16 @@ export function HowWeHelpScroll({
       raf = 0;
       const t = track.getBoundingClientRect();
       const distance = t.height - panel.offsetHeight;
-      if (distance <= 0) return; // not pinned
+      if (distance <= 0) {
+        // not pinned
+        panel.style.removeProperty("--step-p");
+        return;
+      }
       const progress = Math.min(1, Math.max(0, -t.top / distance));
-      setActive(Math.min(steps - 1, Math.floor(progress * steps)));
+      const step = Math.min(steps - 1, Math.floor(progress * steps));
+      // How far through the active step (0–1), for its progress line.
+      panel.style.setProperty("--step-p", Math.min(1, progress * steps - step).toFixed(4));
+      setActive(step);
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -84,5 +91,26 @@ export function StepFold({ step, children }: { step: number; children: ReactNode
         {children}
       </div>
     </div>
+  );
+}
+
+/**
+ * A step's list item. It's `group/step` with `data-open` while its step is active, so its
+ * heading and marker can style themselves with `pinnable:group-data-open/step:`.
+ */
+export function StepItem({
+  step,
+  className = "",
+  children,
+}: {
+  step: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  const open = useContext(ActiveStep) === step;
+  return (
+    <li data-open={open || undefined} className={`group/step ${className}`}>
+      {children}
+    </li>
   );
 }

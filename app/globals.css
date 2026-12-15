@@ -2,10 +2,10 @@
 
 /*
  * Screens where a scroll-pinned section ("How we help refine") fits and may animate: lg width
- * or wider, at least 680px tall (its 614px card plus margins), and motion allowed. Elsewhere the
- * section isn't pinned and shows every step open.
+ * or wider, at least 704px tall (the 56px site header, its 614px card, and margins), and motion
+ * allowed. Elsewhere the section isn't pinned and shows every step open.
  */
-@custom-variant pinnable (@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 42.5rem));
+@custom-variant pinnable (@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 44rem));
 
 /*
  * Solemi design tokens.
@@ -113,6 +113,12 @@
       opacity: 0.35;
     }
   }
+
+  /* Space the fixed site header takes at the top (56px: its content row ends at 55px).
+     Content that must clear it (pinned panels, anchor targets) offsets by this. */
+  --spacing-header: 3.5rem;
+  /* The site header's full height with its bar and bottom line (87px). Anchor jumps clear this. */
+  --spacing-header-bar: 5.4375rem;
 
   /* Decorative block radius (4.618px) */
   --radius-tile: 0.28863rem;

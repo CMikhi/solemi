@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${schibstedGrotesk.variable} ${merriweather.variable} h-full antialiased`}
+      className={`${schibstedGrotesk.variable} ${merriweather.variable} h-full scroll-pt-header-bar antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

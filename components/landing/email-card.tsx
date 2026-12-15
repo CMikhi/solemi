@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { SolemiAvatar } from "@/components/brand/solemi-avatar";
-import { StepFold } from "./how-we-help-scroll";
+import { StepFold, StepItem } from "./how-we-help-scroll";
 
 /**
- * Inbox-style card from the about section (Figma "Group 8/10/11").
- * The header is always shown (71px card). The message body and sign-off sit in a <StepFold>,
- * so on pinnable screens the card opens to 299px only while its step is active.
+ * One email in the "How we help refine" inbox (Figma "Group 8/10/11"), as a row of the
+ * inbox's list. The header (avatar, subject, "To: You") always shows. The message body and
+ * sign-off sit in a <StepFold>, so on pinnable screens the row opens only while its step is
+ * active, and the other rows dim.
  */
 export function EmailCard({
   subject,
@@ -17,26 +18,31 @@ export function EmailCard({
   children: ReactNode;
 }) {
   return (
-    <article className="rounded-md border border-black/15 bg-surface shadow-card">
-      <header className="flex h-[69px] gap-[18px] pl-[18px] pr-6 pt-[14px]">
-        <SolemiAvatar />
-        <div className="pt-0.5">
-          <h4 className="text-body">{subject}</h4>
-          <p className="text-caption text-midnight/73">To: You</p>
-        </div>
-      </header>
-      <StepFold step={step}>
-        <div className="pb-[41px] pl-[18px] pr-6 pt-[15px] text-body sm:pl-[76px] lg:min-h-[228px]">
-          <div className="max-w-[554px]">
-            {children}
-            <p className="mt-[2lh]">
-              Sincerely,
-              <br />
-              The Solemi Team
-            </p>
+    <StepItem step={step} className="border-t border-mist/10 first:border-t-0">
+      <article>
+        <header className="flex items-center gap-4 px-6 py-4">
+          <SolemiAvatar className="rounded-full ring-1 ring-mist/15 transition-opacity duration-500 pinnable:opacity-60 pinnable:group-data-open/step:opacity-100" />
+          <div>
+            <h4 className="text-body transition-colors duration-500 pinnable:text-mist/60 pinnable:group-data-open/step:text-mist">
+              {subject}
+            </h4>
+            <p className="text-caption text-mist/50">To: You</p>
           </div>
-        </div>
-      </StepFold>
-    </article>
+        </header>
+        <StepFold step={step}>
+          {/* pl-20 lines the text up with the subject */}
+          <div className="px-6 pb-6 text-body text-mist/80 sm:pl-20">
+            <div className="max-w-[554px]">
+              {children}
+              <p className="mt-[2lh]">
+                Sincerely,
+                <br />
+                The Solemi Team
+              </p>
+            </div>
+          </div>
+        </StepFold>
+      </article>
+    </StepItem>
   );
 }

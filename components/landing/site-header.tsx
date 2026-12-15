@@ -1,5 +1,13 @@
-import Image from "next/image";
 import { SolemiLogo } from "@/components/brand/solemi-logo";
+import { ChevronDownIcon } from "@/components/icons/chevron-down-icon";
+import { SiteHeaderBar } from "./site-header-bar";
+
+/**
+ * Each part of the header picks its own text color from what's under it (<SiteHeaderBar>), and
+ * takes clicks (the header itself lets them through).
+ */
+const toned =
+  "pointer-events-auto text-mist transition-[color,opacity] duration-300 data-[tone=light]:text-midnight";
 
 const navItems = [
   { label: "Services", href: "#services", hasMenu: true },
@@ -8,35 +16,44 @@ const navItems = [
   { label: "FAQ", href: "#faq", hasMenu: true },
 ];
 
-/** Top bar over the hero. Figma: main-logo, nav-options (104:574), "Contact Us" (104:586). */
+/**
+ * Top bar. Figma: main-logo, nav-options (104:574), "Contact Us" (104:586).
+ * Fixed to the top of the screen, with no background. Its spacing never changes. The logo, each
+ * link and "Contact Us" switch between `mist` and `midnight` text to suit whatever is under them.
+ * From the end of "How we help refine" on, it becomes a light blue bar with a bottom line
+ * (<SiteHeaderBar>). Render it once per page, outside <main>.
+ */
 export function SiteHeader() {
   return (
-    <header className="mx-auto w-full max-w-[1454px] px-6 pt-[31px] lg:pl-[92px] lg:pr-[84px]">
-      <div className="relative flex h-6 items-center justify-between">
-        <SolemiLogo />
+    <SiteHeaderBar>
+      <div className="mx-auto w-full max-w-[1454px] px-6 lg:pl-[92px] lg:pr-[84px]">
+        <div className="relative flex h-6 items-center justify-between">
+          <span data-tone-probe className={`flex ${toned}`}>
+            <SolemiLogo />
+          </span>
 
-        <nav
-          aria-label="Main"
-          className="absolute left-1/2 top-0 hidden h-6 w-[618px] -translate-x-1/2 items-center justify-between lg:flex"
-        >
-          {navItems.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="flex items-center gap-0.5 text-body text-mist transition-opacity hover:opacity-80"
-            >
-              {item.hasMenu && (
-                <Image src="/landing/chevron-down.svg" alt="" width={24} height={24} />
-              )}
-              {item.label}
-            </a>
-          ))}
-        </nav>
+          <nav
+            aria-label="Main"
+            className="absolute left-1/2 top-0 hidden h-6 w-[618px] -translate-x-1/2 items-center justify-between lg:flex"
+          >
+            {navItems.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                data-tone-probe
+                className={`flex items-center gap-0.5 text-body hover:opacity-80 ${toned}`}
+              >
+                {item.hasMenu && <ChevronDownIcon className="size-6" />}
+                {item.label}
+              </a>
+            ))}
+          </nav>
 
-        <a href="#contact" className="text-body text-mist transition-opacity hover:opacity-80">
-          Contact Us
-        </a>
+          <a href="#contact" data-tone-probe className={`text-body hover:opacity-80 ${toned}`}>
+            Contact Us
+          </a>
+        </div>
       </div>
-    </header>
+    </SiteHeaderBar>
   );
 }

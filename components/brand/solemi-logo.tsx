@@ -4,13 +4,14 @@ import Link from "next/link";
 /**
  * Solemi wordmark: Merriweather Black "S", a sun standing in for the "o", then "lemi".
  * Figma: landing-page-main → main-logo (104:568). Box is 76.33 × 24.
+ * Takes the text color: `mist` on dark backgrounds, `midnight` on light ones.
  */
 export function SolemiLogo({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/"
       aria-label="Solemi home"
-      className={`relative inline-block h-6 w-[76.33px] font-display text-logo text-mist ${className}`}
+      className={`relative inline-block h-6 w-[76.33px] font-display text-logo ${className}`}
     >
       <span aria-hidden="true" className="absolute left-[24.33px] top-0 leading-6">
         lemi

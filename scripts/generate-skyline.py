@@ -1,6 +1,6 @@
 """Generate public/landing/skyline.svg in hero-frame coordinates (1454 x 913).
 
-Usage: python3 scripts/generate-skyline.py public/landing/skyline.svg
+Usage: python3 scripts/generate-skyline.py public/landing/skyline.svg [public/landing/skyline-base.svg]
 
 Based on the Figma "fake-buildings" lines (104:547), shifted into hero coordinates
 (+114.03 y). Each building is a front face + right side face; verticals lean toward a
@@ -205,3 +205,57 @@ parts.append(f'<path d="{roof_unit}" fill="url(#fill-front)" stroke-opacity="{OU
 parts.append('</g></svg>')
 open(sys.argv[1], "w").write("\n".join(parts) + "\n")
 print("ok")
+
+# ---------- base: the buildings carried on below the frame ----------
+# Optional second output (public/landing/skyline-base.svg) for the "How we help refine" Sky look,
+# which sits right under the hero. It draws y 913..913+BASE_H in the same frame coordinates, so
+# placed under the hero at the same scale it continues the buildings past the hero's bottom edge.
+# Windows run on to eye level (GROUND) and fade out by then. Faces and edges fade out by BASE_H.
+# The sky gap between the middle buildings fades from the hero's day sky into the section below.
+if len(sys.argv) > 2:
+    BASE_H = 320
+    Y0, Y1 = 913, 913 + BASE_H
+    SKY, GAP_FADE = "#83b0d9", 150
+    EDGES = {
+        "b1_front": (LEFT_OFF, L12), "b1_side": (L12, L1), "b2_front": (L1, L3), "b2_side": (L3, L5),
+        "b3_front": (L6, L8), "b3_side": (L8, L10), "b4_front": (L14, RIGHT_OFF),
+    }
+
+    def band(le, re, y0, y1):
+        return [at_y(le, y0), at_y(re, y0), at_y(re, y1), at_y(le, y1)]
+
+    def fade(fid, y0, y1, color="#fff"):
+        return (f'<linearGradient id="{fid}" x1="0" y1="{y0}" x2="0" y2="{y1}" gradientUnits="userSpaceOnUse">'
+                f'<stop stop-color="{color}"/><stop offset="1" stop-color="{color}" stop-opacity="0"/></linearGradient>')
+
+    def mask(mid, grad):
+        return (f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="{VB_LEFT}" y="{Y0}" width="{VB_W}" height="{BASE_H}">'
+                f'<rect x="{VB_LEFT}" y="{Y0}" width="{VB_W}" height="{BASE_H}" fill="url(#{grad})"/></mask>')
+
+    b = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{VB_W}" height="{BASE_H}" viewBox="{VB_LEFT} {Y0} {VB_W} {BASE_H}" fill="none">',
+         '<style>path{vector-effect:non-scaling-stroke}</style>', '<defs>']
+    for kind, (top, bottom) in FILL_STOPS.items():
+        b.append(f'<linearGradient id="fill-{kind}" x1="0" y1="0" x2="0" y2="913" gradientUnits="userSpaceOnUse">'
+                 f'<stop stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>')
+    b += [fade("fade-long", Y0, Y1), fade("fade-short", Y0, GROUND), fade("sky", Y0, Y0 + GAP_FADE, SKY),
+          mask("long", "fade-long"), mask("short", "fade-short"), '</defs>']
+    # Sky gaps: between the middle buildings (b2's side face and b3), and the sliver between b3 and b4
+    for le, re in ((L5, L6), (L10, L14)):
+        b.append(f'<path d="{poly(band(le, re, Y0 - 1, Y0 + GAP_FADE))}" fill="url(#sky)"/>')
+    b.append('<g stroke="#fff" stroke-linejoin="round">')
+    for name in order:
+        le, re = EDGES[name]
+        kind = "front" if name.endswith("front") else "side"
+        d = detail[name]
+        b.append(f'<g id="{name}">')
+        b.append(f'<path d="{poly(band(le, re, Y0 - 1, Y1))}" fill="url(#fill-{kind})" stroke="none" mask="url(#long)"/>')
+        if "win" in d:
+            b.append(f'<path d="{" ".join(d["win"])}" stroke-opacity="{WIN_OP}" mask="url(#short)"/>')
+        if "lines" in d:
+            b.append(f'<path d="{" ".join(d["lines"])}" stroke-opacity="{LINE_OP}" mask="url(#short)"/>')
+        edges = " ".join(f"M{fmt(at_y(e, Y0 - 1))} L{fmt(at_y(e, Y1))}" for e in (le, re))
+        b.append(f'<path d="{edges}" stroke-opacity="{OUT_OP}" mask="url(#long)"/>')
+        b.append('</g>')
+    b.append('</g></svg>')
+    open(sys.argv[2], "w").write("\n".join(b) + "\n")
+    print("ok (base)")

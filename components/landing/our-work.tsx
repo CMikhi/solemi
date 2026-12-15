@@ -9,21 +9,21 @@ const callout = "We put AI in place to fix them and train your team, side by sid
  */
 export function OurWork() {
   return (
-    <section id="our-work" className="relative overflow-hidden">
+    <section id="our-work" data-header-tone="light" className="relative overflow-hidden">
       {/* Desktop collage */}
       <div className="relative hidden h-[913px] lg:block">
         <div className="absolute left-1/2 top-0 h-[913px] w-[1454px] -translate-x-1/2">
           {/* Decorative blocks */}
-          <div aria-hidden="true" className="absolute left-[-64px] top-[195px] h-[310px] w-[360px] rounded-tile bg-midnight/73" />
-          <div aria-hidden="true" className="absolute left-[1161px] top-[328px] h-[371px] w-[534px] rounded-tile bg-midnight" />
-          <div aria-hidden="true" className="absolute left-[1201px] top-[13px] h-[239px] w-[358px] rounded-tile bg-twilight" />
+          <div aria-hidden="true" data-header-tone="dark" className="absolute left-[-64px] top-[195px] h-[310px] w-[360px] rounded-tile bg-midnight/73" />
+          <div aria-hidden="true" data-header-tone="dark" className="absolute left-[1161px] top-[328px] h-[371px] w-[534px] rounded-tile bg-midnight" />
+          <div aria-hidden="true" data-header-tone="dark" className="absolute left-[1201px] top-[13px] h-[239px] w-[358px] rounded-tile bg-twilight" />
 
           {/* Feature card */}
           <div className="absolute left-[315px] top-[71px] h-[593px] w-[809px] rounded-tile bg-surface shadow-card-raised">
             <h2 className="ml-[47px] mt-[57px] w-[520px] text-title">Example of something we did:</h2>
           </div>
 
-          <div aria-hidden="true" className="absolute left-[25px] top-[590px] h-[323px] w-[181px] rounded-tile bg-twilight" />
+          <div aria-hidden="true" data-header-tone="dark" className="absolute left-[25px] top-[590px] h-[323px] w-[181px] rounded-tile bg-twilight" />
 
           {/* Callouts */}
           <p className="absolute left-[1044px] top-[128px] h-[165px] w-[356px] rounded-md border border-black/15 bg-surface pl-[45px] pt-[28px] text-lead shadow-card">

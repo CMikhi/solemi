@@ -13,7 +13,6 @@ import {
   SUN_LEFT,
   SUN_REST_TOP,
 } from "./hero-scene";
-import { SiteHeader } from "./site-header";
 
 /**
  * Hero. Figma: landing-page-pre-load (104:35) → hero-section (104:545) + headline (104:585).
@@ -143,12 +142,11 @@ export function Hero() {
         </div>
       </div>
 
-      <SiteHeader />
-
       <div className="px-6">
         <h1
           data-hero-headline
-          className="mx-auto mt-[120px] max-w-[758px] text-center text-display text-mist"
+          // 175px = the fixed site header's 55px (it overlays the hero) + Figma's 120px gap
+          className="mx-auto mt-[175px] max-w-[758px] text-center text-display text-mist"
         >
           We help rewire your company to grow.
         </h1>
