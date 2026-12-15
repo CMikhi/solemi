@@ -1,17 +1,31 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
-const ActiveStep = createContext(0);
+const Steps = createContext<{ active: number; select: (step: number) => void }>({
+  active: 0,
+  select: () => {},
+});
 
 /**
- * Pinned, scroll-driven "How we help refine" card. While the user scrolls through the tall
- * track, the sticky panel stays on screen and the active step moves forward. Each step gets
- * an equal share of the pinned scroll. Every <StepFold> for the active step opens: its
- * paragraph on the left and its email in the inbox.
+ * Pinned, scroll-driven "How we help refine" inbox. While the user scrolls through the tall
+ * track, the sticky panel stays on screen and the active step moves forward, one email per
+ * step, each with an equal share of the pinned scroll. Its <InboxRow> is marked and its
+ * <StepPanel> shows in the reading pane.
  *
- * Pinning only happens on `pinnable:` screens (globals.css). Elsewhere the track is no taller
- * than the panel, so this does nothing and CSS shows every step open.
+ * The rows are buttons too. Pinned, clicking one scrolls to where its step starts, so the scroll
+ * position and the open email never disagree. Without pinning (`pinnable:` in globals.css:
+ * phones, short screens, reduced motion) the track is no taller than the panel and a click
+ * opens the email directly.
  */
 export function HowWeHelpScroll({
   steps,
@@ -39,13 +53,13 @@ export function HowWeHelpScroll({
       const t = track.getBoundingClientRect();
       const distance = t.height - panel.offsetHeight;
       if (distance <= 0) {
-        // not pinned
+        // Not pinned: the rows' clicks pick the step.
         panel.style.removeProperty("--step-p");
         return;
       }
       const progress = Math.min(1, Math.max(0, -t.top / distance));
       const step = Math.min(steps - 1, Math.floor(progress * steps));
-      // How far through the active step (0–1), for its progress line.
+      // How far through the active step (0–1), for its row's progress line.
       panel.style.setProperty("--step-p", Math.min(1, progress * steps - step).toFixed(4));
       setActive(step);
     };
@@ -65,40 +79,86 @@ export function HowWeHelpScroll({
     };
   }, [steps]);
 
+  const select = useCallback(
+    (step: number) => {
+      const track = trackRef.current;
+      const panel = panelRef.current;
+      if (!track || !panel) return;
+      const t = track.getBoundingClientRect();
+      const distance = t.height - panel.offsetHeight;
+      if (distance <= 0) {
+        setActive(step);
+        return;
+      }
+      // Pinned: scroll to just inside the start of the step. The scroll handler then opens it.
+      window.scrollTo({
+        top: window.scrollY + t.top + (step / steps) * distance + 2,
+        behavior: "smooth",
+      });
+    },
+    [steps],
+  );
+
+  const value = useMemo(() => ({ active, select }), [active, select]);
+
   return (
-    <ActiveStep value={active}>
+    <Steps value={value}>
       <div ref={trackRef} className={className}>
         <div ref={panelRef} className={panelClassName}>
           {children}
         </div>
       </div>
-    </ActiveStep>
+    </Steps>
   );
 }
 
 /**
- * Content that belongs to one step. On pinnable screens it's open only while its step is
- * active, and it grows and fades in (and out). Everywhere else it stays open.
+ * A step's row in the inbox list: a button that opens its email. The open row is tinted and,
+ * while pinned, a line along its top edge fills as the user scrolls through the step
+ * (`--step-p`, set by <HowWeHelpScroll>). Style the open state with `data-open:` (the button)
+ * or `group-data-open/row:` (its contents).
  */
-export function StepFold({ step, children }: { step: number; children: ReactNode }) {
-  const open = useContext(ActiveStep) === step;
+export function InboxRow({
+  step,
+  controls,
+  children,
+}: {
+  step: number;
+  /** id of the reading pane the row opens its email in */
+  controls: string;
+  children: ReactNode;
+}) {
+  const { active, select } = useContext(Steps);
+  const open = active === step;
   return (
-    <div
-      data-open={open || undefined}
-      className="group grid grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-out pinnable:grid-rows-[0fr] pinnable:data-open:grid-rows-[1fr]"
-    >
-      <div className="min-h-0 overflow-hidden transition-opacity duration-500 ease-out pinnable:opacity-0 pinnable:group-data-open:opacity-100">
+    <li className="border-t border-midnight/28">
+      <button
+        type="button"
+        data-open={open || undefined}
+        aria-current={open ? "step" : undefined}
+        aria-controls={controls}
+        onClick={() => select(step)}
+        className="group/row relative flex w-full items-center gap-4.5 py-4.5 pl-9.5 pr-6 text-left transition-colors duration-300 hover:not-data-open:bg-sky/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-midnight data-open:bg-sky/20"
+      >
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 -top-px hidden h-0.5 origin-left scale-x-[var(--step-p,0)] bg-midnight opacity-0 transition-opacity duration-500 pinnable:block pinnable:group-data-open/row:opacity-100"
+        />
         {children}
-      </div>
-    </div>
+      </button>
+    </li>
   );
 }
 
 /**
- * A step's list item. It's `group/step` with `data-open` while its step is active, so its
- * heading and marker can style themselves with `pinnable:group-data-open/step:`.
+ * A step's content in the reading pane. Only the open step's panel shows, fading in.
+ *
+ * Stack them in one grid cell (`[grid-area:1/1]`). Pinned, every panel keeps its place there and
+ * they cross-fade, so the pane keeps the height of the longest email and the window never
+ * re-centers between steps. Elsewhere only the open panel takes space, so a short email
+ * doesn't leave a gap under it.
  */
-export function StepItem({
+export function StepPanel({
   step,
   className = "",
   children,
@@ -107,10 +167,13 @@ export function StepItem({
   className?: string;
   children: ReactNode;
 }) {
-  const open = useContext(ActiveStep) === step;
+  const open = useContext(Steps).active === step;
   return (
-    <li data-open={open || undefined} className={`group/step ${className}`}>
+    <div
+      data-open={open || undefined}
+      className={`hidden transition-opacity duration-300 data-open:block starting:opacity-0 motion-reduce:transition-none pinnable:invisible pinnable:block pinnable:opacity-0 pinnable:transition-[opacity,visibility] pinnable:data-open:visible pinnable:data-open:opacity-100 ${className}`}
+    >
       {children}
-    </li>
+    </div>
   );
 }

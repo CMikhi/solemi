@@ -2,10 +2,10 @@
 
 /*
  * Screens where a scroll-pinned section ("How we help refine") fits and may animate: lg width
- * or wider, at least 704px tall (the site header, its 614px card, and margins), and motion
- * allowed. Elsewhere the section isn't pinned and shows every step open.
+ * or wider, at least 720px tall (the site header's 72px bar, the 623px mail window, and margins),
+ * and motion allowed. Elsewhere the section isn't pinned and its inbox rows switch the email.
  */
-@custom-variant pinnable (@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 44rem));
+@custom-variant pinnable (@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 45rem));
 
 /*
  * A site header nav tab whose dropdown is open: anything inside a `data-nav-menu` wrapper (the
@@ -112,6 +112,8 @@
   --shadow-card-raised: 0 4px 4px 0 rgb(0 0 0 / 0.25); /* feature card */
   /* Outcome card glass. Pair with `shadow-midnight/28` */
   --shadow-glass: 0 13px 28px 0 rgb(0 0 0 / 0.28);
+  /* "How we help refine" mail window (Figma 193:214; its #203655 shadow drawn in midnight) */
+  --shadow-window: 0 3px 12px 0 rgb(17 23 53 / 0.07);
 
   /* Hero night stars: gentle twinkle */
   --animate-twinkle: twinkle 5s ease-in-out infinite;

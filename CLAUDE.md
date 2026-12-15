@@ -35,8 +35,8 @@ pages should look like they belong with it.
 | `sunset`               | `#fe8309` | swatch 5: orange of the logo sun                     |
 | `sun`                  | `#f9c74a` | swatch 6: yellow of the logo sun                     |
 | `sand`                 | `#f8dcaa` | swatch 7                                             |
-| `twilight`             | `#3c345b` | landing page: decorative blocks, gradient mid-stop   |
-| `haze`                 | `#547195` | landing page: about-section gradient end             |
+| `twilight`             | `#3c345b` | landing page: decorative blocks, dusk outcome glass  |
+| `haze`                 | `#547195` | landing page: hero day sky mid-stop                  |
 | `zenith`               | haze + 25% midnight | hero day sky, top (behind nav + headline) |
 | `canvas` / `background`| `#ece7e1` | warm off-white page backdrop                         |
 | `surface`              | `#ffffff` | cards                                                |
@@ -60,8 +60,8 @@ these colors. **Don't use Tailwind's default palette** (`zinc-*`,
   | -------------- | ----- | -------- | ------------------------------------ |
   | `text-display` | 80px (fluid, min 48px) | 600 | hero headline       |
   | `text-title`   | 50px (fluid, min 36px) | 600 | large section titles (unused at the moment) |
-  | `text-subtitle`| 30px  | 600      | section headings, glass panel headlines |
-  | `text-lead`    | 20px  | 400      | step titles, card headings           |
+  | `text-subtitle`| 30px  | 600      | section headings, glass panel headlines, the mail window's subject |
+  | `text-lead`    | 20px  | 400      | card and menu headings               |
   | `text-body`    | 16px / 19.09px | 400 | nav, email text, section and card copy (`/70`) |
   | `text-caption` | 13px / 19.09px | 400 | meta and labels, usually `text-midnight/73` |
 
@@ -78,8 +78,9 @@ these colors. **Don't use Tailwind's default palette** (`zinc-*`,
   - Style guide panels: `rounded-card` (21px), no border, no shadow.
   - Landing page content cards and callouts: `rounded-md` (6px) `border border-black/15 shadow-card`.
   - Large feature card: `rounded-tile shadow-card-raised`.
-  - Quiet panel on a dark backdrop (the "How we help refine" inbox): `rounded-card bg-canvas`
-    with `midnight` text, no border, no shadow, rows split by `midnight/10` hairlines.
+  - Mail window ("How we help refine", Figma `193:214`): `rounded-2xl bg-surface shadow-window`,
+    clipped, `midnight` text. Hairlines `midnight/28` (Figma's `#434860` at 36%). Dark strip and
+    dimmed areas `midnight/73`. The email inside is a landing page content card.
   - Decorative color blocks: `rounded-tile` (4.6px) in `midnight`, `midnight/73` or `twilight`.
   - Outcome card glass (after a reference the user shared): `rounded-2xl`, clipped, over a
     `rounded-lg` blurred backdrop. Layers: frosted (`bg-white/15 backdrop-blur-xl`, which also
@@ -179,58 +180,62 @@ these colors. **Don't use Tailwind's default palette** (`zinc-*`,
       the screen drops below lg, and keeps the text tones right. Don't give the popover element
       a `display` class (it would override the closed popover's `display: none`); lay out an
       inner element instead.
-  - Anchor jumps clear the bar: `<html>` has `scroll-pt-header-bar` (72px). `--spacing-header`
-    (48px) is the content row, used to center the pinned content below the header.
+  - Anchor jumps clear the bar: `<html>` has `scroll-pt-header-bar` (72px), and pinned content
+    centers below it (`pt-header-bar`). `--spacing-header` (48px) is the content row alone.
   - While open, each part (logo, each nav link, "Contact Us", marked `data-tone-probe`) picks its
     own text color from the element under its center: the closest `data-header-tone` wins. `"light"` →
     `midnight` text, anything else → `mist`. Mark light surfaces `data-header-tone="light"` (the
-    white `OurWork` section, the lip where it starts, the inbox panel) and dark shapes inside them
-    `data-header-tone="dark"` (the `OurWork` card illustrations). Unmarked = dark. An item sitting
+    white `OurWork` section, the lip where it starts, the mail window) and dark shapes inside them
+    `data-header-tone="dark"` (the `OurWork` card illustrations, the window's strip and dimmed rows). Unmarked = dark. An item sitting
     across a light/dark edge can't match both halves.
   - The chevron (`ChevronDownIcon`) and the logo take the text color. Nav tabs show keyboard focus
     as an outline in the text color, not the browser's blue.
   - The hero headline's `mt-[175px]` is measured from the top of the screen, since the header
     overlays the hero.
 - **"How we help refine"** ([how-we-help.tsx](components/landing/how-we-help.tsx),
-  [how-we-help-scroll.tsx](components/landing/how-we-help-scroll.tsx)): the right side is an email
-  thread. Figma states: `104:528` (step 1), `104:692` (step 2), `104:735` (step 3).
-  - **Look:** it picks up where the hero ends. The hero's buildings carry on below its bottom
-    edge and fade out (`public/landing/skyline-base.svg`, from `scripts/generate-skyline.py`),
-    sized and centered exactly like the hero's scene frame so the lines meet at the seam. The
-    backdrop is Figma's about-section gradient (midnight → twilight → haze), and the white
-    "What our clients see" sheet starts below as a `rounded-t-card` lip.
-  - **Style:** simple and clean, with smaller type than Figma's frames (the user's call, after a
-    Mercury reference). No card: `mist` text sits straight on the backdrop, aligned to the site
-    header's content edges (heading under the logo).
-    - Left: `text-subtitle` heading, then the steps as a plain list split by `mist/15` hairlines.
-      Titles `text-lead`, summaries `text-body` at `mist/70`.
-    - Right: one quiet inbox panel in the off-white `canvas` (`rounded-card bg-canvas`, `midnight`
-      text), fully on screen, with an "Inbox" caption row (`midnight/73`) and one email per step
-      as rows split by `midnight/10` hairlines.
-  - The content stays pinned for 150svh of scroll, 50svh per step, centered below the site
-    header. Content lives in `STEPS`.
-  - The active step stands out on the left: a sun marker (`/brand/avatar-sun.svg`), full `mist`,
-    with the other titles at `mist/60`, and a line along its top hairline that fills as the user
-    scrolls through the step (`--step-p`, 0–1, set on the panel by `HowWeHelpScroll`). Its summary
-    opens. Its email opens and the others collapse to their headers, with the subject at
-    `midnight/50` and the avatar dimmed. The inbox always stays in chronological order.
-  - Pinned, the inbox keeps the height it has with the longest email open (`pinnable:min-h-*`,
-    measured at the narrowest width of each breakpoint: 496px from lg, 477px from xl), so the
-    content never re-centers between steps. Re-measure if the email copy changes.
-  - Anything that opens with a step goes in a `<StepFold step={i}>`. Steps and emails sit in a
-    `<StepItem>` and style the active state with `pinnable:group-data-open/step:`.
+  [how-we-help-scroll.tsx](components/landing/how-we-help-scroll.tsx),
+  [email-card.tsx](components/landing/email-card.tsx)): a mail window. Figma: about-us-section
+  (`104:528`) → "Frame 4" (`207:605`). The older step frames (`104:692`, `104:735`) are out of date.
+  - **Look:** it picks up where the hero ends. The backdrop is solid `sky`, the color at the
+    bottom of the hero's day sky. The hero's buildings carry on below its bottom edge and fade
+    into it (`public/landing/skyline-base.svg`, from `scripts/generate-skyline.py`), sized and
+    centered exactly like the hero's scene frame so the lines meet at the seam. The white "What
+    our clients see" sheet starts below as a `rounded-t-card` lip.
+  - **Window:** 1214 × 623 at Figma width (`max-w-[1214px]`, `lg:min-h-[623px]`), centered. No
+    visible section title, as in Figma. The `h2` is `sr-only`.
+    - Left, the inbox (419/1214 of the width from lg): a 27px dark strip, one row per step
+      (`SolemiAvatar`, `text-body` subject, `text-caption` preview at `midnight/73`, both
+      truncated), then the rest of the mail (`OTHER_MAIL`), redacted to word-wide bars and dimmed
+      under `midnight/73`. Figma sets those rows in a blocks font. The site draws bars instead of
+      loading a font. They're lg only, and cut off at the window's bottom.
+    - Right, the reading pane: `text-subtitle` "INFO: <subject>" (Figma has 29px Medium; the site
+      keeps its scale), then the email card: `SolemiAvatar hairline={false}` (Figma's open email
+      has no outline on the avatar), "Solemi", "To: You", the message lined up with the sender's
+      name from sm, and the sign-off. Content lives in `STEPS`.
+    - Phones: one column, the inbox rows above the reading pane, no redacted rows.
+  - **Behavior:** pinned for 150svh of scroll, 50svh per step, centered below the site header's
+    bar. The open row is tinted `sky/20` (hover `sky/10`), with a `midnight` line along its top
+    that fills as the user scrolls through the step (`--step-p`, 0–1, set on the panel by
+    `HowWeHelpScroll`). Its email cross-fades into the reading pane. The inbox stays in
+    chronological order.
+  - The rows are buttons (`<InboxRow>`, `aria-current="step"`). Pinned, a click scrolls to the
+    start of that step, so the scroll position and the open email never disagree. Unpinned, a
+    click opens the email directly.
+  - Emails sit in `<StepPanel>`s stacked in one grid cell. Pinned, all of them keep their place,
+    so the pane keeps the longest email's height and the window never re-centers. Unpinned, only
+    the open one takes space.
   - Pinning only happens on `pinnable:` screens (a custom variant in `globals.css`: lg+, at least
-    704px tall, motion allowed). Elsewhere (phones, short screens, reduced motion) the section
-    isn't pinned and every step shows open.
+    720px tall, motion allowed). Elsewhere (phones, short screens, reduced motion) the section
+    isn't pinned and the rows switch the email.
 - **"What our clients see"** ([our-work.tsx](components/landing/our-work.tsx),
   [outcome-card.tsx](components/landing/outcome-card.tsx)). Figma: `104:776`.
   Restyled after a reference the user shared (an "Intelligence Across Every Workflow" section):
   an icon in the eyebrow, frosted glass panels laid out like small apps. Figma's copy and
   backdrop shapes stay. Type, spacing and colors follow the rest of the site.
-  - **Layout:** white sheet, with the same content edges as "How we help refine"
-    (`max-w-[1454px] lg:pl-[92px] lg:pr-[84px]`, `px-6` on phones) and its bottom padding. Centered
+  - **Layout:** white sheet, with the site header's content edges
+    (`max-w-[1454px] lg:pl-[92px] lg:pr-[84px]`, `px-6` on phones). Centered
     header: a `text-caption` eyebrow at `midnight/73` ("Client outcomes" after a `DotGridIcon`,
-    sentence case like the inbox's caption), a `text-subtitle` heading, and a `text-body` lead at
+    sentence case), a `text-subtitle` heading, and a `text-body` lead at
     `midnight/70`. Then three outcome cards (`OUTCOMES`), 20px apart. No footnote. The cards are
     one column on phones, two from md (the third centered below), and three from xl.
   - **Cards:** `<OutcomeCard theme="sky" | "dusk" | "sun">`: a backdrop with a glass panel inset
