@@ -18,20 +18,20 @@ export function EmailCard({
   children: ReactNode;
 }) {
   return (
-    <StepItem step={step} className="border-t border-mist/10 first:border-t-0">
+    <StepItem step={step} className="border-t border-midnight/10 first:border-t-0">
       <article>
         <header className="flex items-center gap-4 px-6 py-4">
-          <SolemiAvatar className="rounded-full ring-1 ring-mist/15 transition-opacity duration-500 pinnable:opacity-60 pinnable:group-data-open/step:opacity-100" />
+          <SolemiAvatar className="transition-opacity duration-500 pinnable:opacity-60 pinnable:group-data-open/step:opacity-100" />
           <div>
-            <h4 className="text-body transition-colors duration-500 pinnable:text-mist/60 pinnable:group-data-open/step:text-mist">
+            <h4 className="text-body transition-colors duration-500 pinnable:text-midnight/50 pinnable:group-data-open/step:text-midnight">
               {subject}
             </h4>
-            <p className="text-caption text-mist/50">To: You</p>
+            <p className="text-caption text-midnight/73">To: You</p>
           </div>
         </header>
         <StepFold step={step}>
           {/* pl-20 lines the text up with the subject */}
-          <div className="px-6 pb-6 text-body text-mist/80 sm:pl-20">
+          <div className="px-6 pb-6 text-body sm:pl-20">
             <div className="max-w-[554px]">
               {children}
               <p className="mt-[2lh]">

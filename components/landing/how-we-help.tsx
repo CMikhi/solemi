@@ -97,13 +97,13 @@ export function HowWeHelp() {
           // data-header-outline-after: the site header's bar shows once this block is past it
           data-header-outline-after
           // Same content edges as the site header, so the heading lines up under the logo
-          className="mx-auto grid w-full max-w-[1454px] gap-12 text-mist lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16 lg:pl-[92px] lg:pr-[84px] xl:gap-24"
+          className="mx-auto grid w-full max-w-[1454px] gap-12 text-mist lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16 lg:pl-[92px] lg:pr-[84px]"
         >
           {/* Left: steps */}
           <div>
             <h2 className="text-subtitle">How we help refine</h2>
 
-            <ol className="mt-8 max-w-[440px]">
+            <ol className="mt-8">
               {STEPS.map((step, i) => (
                 <StepItem key={step.title} step={i} className="relative border-t border-mist/15">
                   {/* Fills along the top line as the user scrolls through this step */}
@@ -132,9 +132,13 @@ export function HowWeHelp() {
 
           {/* Right: inbox. Pinned, it keeps the height it has with the longest email open (measured
               at the narrowest width of each breakpoint), so the content doesn't re-center between
-              steps. Shorter emails leave room at the bottom, like a real inbox. */}
-          <div className="rounded-card border border-mist/10 bg-midnight/50 pinnable:min-h-[498px] pinnable:xl:min-h-[479px]">
-            <p className="border-b border-mist/10 px-6 py-3 text-caption text-mist/60">Inbox</p>
+              steps. Shorter emails leave room at the bottom, like a real inbox.
+              data-header-tone: a light surface, for the fixed site header's text color. */}
+          <div
+            data-header-tone="light"
+            className="rounded-card bg-canvas text-midnight pinnable:min-h-[496px] pinnable:xl:min-h-[477px]"
+          >
+            <p className="border-b border-midnight/10 px-6 py-3 text-caption text-midnight/73">Inbox</p>
             <ul>
               {STEPS.map((step, i) => (
                 <EmailCard key={step.subject} subject={step.subject} step={i}>

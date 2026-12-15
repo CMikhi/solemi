@@ -72,8 +72,8 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
   - Style guide panels: `rounded-card` (21px), no border, no shadow.
   - Landing page content cards and callouts: `rounded-md` (6px) `border border-black/15 shadow-card`.
   - Large feature card: `rounded-tile shadow-card-raised`.
-  - Quiet panel on a dark backdrop (the "How we help refine" inbox): `rounded-card border
-    border-mist/10 bg-midnight/50`, no shadow, rows split by `mist/10` hairlines.
+  - Quiet panel on a dark backdrop (the "How we help refine" inbox): `rounded-card bg-canvas`
+    with `midnight` text, no border, no shadow, rows split by `midnight/10` hairlines.
   - Decorative color blocks: `rounded-tile` (4.6px) in `midnight`, `midnight/73` or `twilight`.
 - Dark bands use `bg-midnight` with `text-mist`. The hero is a vertical `ink → midnight`
   gradient.
@@ -151,7 +151,7 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
   - While open, each part (logo, each nav link, "Contact Us", marked `data-tone-probe`) picks its
     own text color from the element under its center: the closest `data-header-tone` wins. `"light"` →
     `midnight` text, anything else → `mist`. Mark light surfaces `data-header-tone="light"` (the
-    beige `OurWork` section, the lip where it starts) and dark shapes inside them
+    beige `OurWork` section, the lip where it starts, the inbox panel) and dark shapes inside them
     `data-header-tone="dark"` (the `OurWork` decorative blocks). Unmarked = dark.
   - With no background, content does show through as it scrolls under the nav, and an item
     sitting across a light/dark edge can't match both halves.
@@ -170,17 +170,18 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
     header's content edges (heading under the logo).
     - Left: `text-subtitle` heading, then the steps as a plain list split by `mist/15` hairlines.
       Titles `text-lead`, summaries `text-body` at `mist/70`.
-    - Right: one quiet inbox panel (`rounded-card border-mist/10 bg-midnight/50`), fully on
-      screen, with an "Inbox" caption row and one email per step as rows split by hairlines.
+    - Right: one quiet inbox panel in the off-white `canvas` (`rounded-card bg-canvas`, `midnight`
+      text), fully on screen, with an "Inbox" caption row (`midnight/73`) and one email per step
+      as rows split by `midnight/10` hairlines.
   - The content stays pinned for 150svh of scroll, 50svh per step, centered below the site
     header. Content lives in `STEPS`.
   - The active step stands out on the left: a sun marker (`/brand/avatar-sun.svg`), full `mist`,
     with the other titles at `mist/60`, and a line along its top hairline that fills as the user
     scrolls through the step (`--step-p`, 0–1, set on the panel by `HowWeHelpScroll`). Its summary
-    opens. Its email opens and the others collapse to their headers, with dimmed subject and
-    avatar. The inbox always stays in chronological order.
+    opens. Its email opens and the others collapse to their headers, with the subject at
+    `midnight/50` and the avatar dimmed. The inbox always stays in chronological order.
   - Pinned, the inbox keeps the height it has with the longest email open (`pinnable:min-h-*`,
-    measured at the narrowest width of each breakpoint: 498px from lg, 479px from xl), so the
+    measured at the narrowest width of each breakpoint: 496px from lg, 477px from xl), so the
     content never re-centers between steps. Re-measure if the email copy changes.
   - Anything that opens with a step goes in a `<StepFold step={i}>`. Steps and emails sit in a
     `<StepItem>` and style the active state with `pinnable:group-data-open/step:`.
