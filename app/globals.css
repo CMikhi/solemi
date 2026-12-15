@@ -35,6 +35,24 @@
   --solemi-surface: #ffffff; /* cards */
   --solemi-mist: #e8ecff; /* logo letterform on midnight */
 
+  /* "What our clients see" outcome cards (landing page, node 104:776). One set per card, only for
+     those illustrations: deep = glass shade + shadow, tint = the glass's solid lower part,
+     pale = small text + faint fills, accent = highlights. */
+  --solemi-tide-deep: #142a53; /* "Lower expenses" (blue) */
+  --solemi-tide-tint: #233c5b;
+  --solemi-tide-pale: #d7e9fa;
+  --solemi-tide-accent: #acd8ff;
+  --solemi-tide-glow: #7ebbfc; /* "Current costs" bar, start → end */
+  --solemi-tide-glow-end: #afe8ff;
+  --solemi-iris-deep: #231a4c; /* "Growing your team" (purple) */
+  --solemi-iris-tint: #41325e;
+  --solemi-iris-pale: #eae1fb;
+  --solemi-iris-accent: #decfff;
+  --solemi-lagoon-deep: #102f3c; /* "Save your team time" (green) */
+  --solemi-lagoon-tint: #254a4c;
+  --solemi-lagoon-pale: #d9f3e9;
+  --solemi-lagoon-accent: #b9f3da;
+
   /* Semantic roles */
   --background: var(--solemi-canvas);
   --foreground: var(--solemi-midnight); /* landing-page text color */
@@ -60,20 +78,36 @@
   --color-canvas: var(--solemi-canvas);
   --color-mist: var(--solemi-mist);
 
+  /* Outcome card illustrations only */
+  --color-tide-deep: var(--solemi-tide-deep);
+  --color-tide-tint: var(--solemi-tide-tint);
+  --color-tide-pale: var(--solemi-tide-pale);
+  --color-tide-accent: var(--solemi-tide-accent);
+  --color-tide-glow: var(--solemi-tide-glow);
+  --color-tide-glow-end: var(--solemi-tide-glow-end);
+  --color-iris-deep: var(--solemi-iris-deep);
+  --color-iris-tint: var(--solemi-iris-tint);
+  --color-iris-pale: var(--solemi-iris-pale);
+  --color-iris-accent: var(--solemi-iris-accent);
+  --color-lagoon-deep: var(--solemi-lagoon-deep);
+  --color-lagoon-tint: var(--solemi-lagoon-tint);
+  --color-lagoon-pale: var(--solemi-lagoon-pale);
+  --color-lagoon-accent: var(--solemi-lagoon-accent);
+
   /* Typography */
   --font-sans: var(--font-schibsted-grotesk); /* UI + body (landing page) */
   --font-serif: var(--font-merriweather);
   --font-display: var(--font-merriweather); /* brand / logo face */
 
-  /* Type scale. Schibsted Grotesk, tracking -2% throughout (landing page) */
+  /* Type scale. Schibsted Grotesk (landing page). Tracking -2% unless noted */
   --text-display: clamp(3rem, 5.5vw, 5rem); /* 80px hero headline */
   --text-display--line-height: normal;
   --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: 600;
-  --text-title: clamp(2.25rem, 3.44vw, 3.125rem); /* 50px section titles */
-  --text-title--line-height: normal;
-  --text-title--letter-spacing: -0.02em;
-  --text-title--font-weight: 600;
+  --text-title: clamp(2.5rem, 4.13vw, 3.75rem); /* 60px section titles */
+  --text-title--line-height: 1.1; /* 66px */
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 500;
   --text-subtitle: 1.875rem; /* 30px */
   --text-subtitle--line-height: normal;
   --text-subtitle--letter-spacing: -0.02em;
@@ -87,6 +121,23 @@
   --text-caption: 0.8125rem; /* 13px meta, e.g. "To: You" */
   --text-caption--line-height: 1.46862; /* 19.092px */
   --text-caption--letter-spacing: -0.02em;
+  /* Capitals above a section title, after a small icon. Pair with `uppercase` */
+  --text-eyebrow: 0.875rem; /* 14px */
+  --text-eyebrow--line-height: 1.42857; /* 20px */
+  --text-eyebrow--letter-spacing: 0.06em;
+  --text-eyebrow--font-weight: 500;
+  /* "What our clients see": an airy, regular-weight set */
+  --text-card-title: 1.875rem; /* 30px card headings */
+  --text-card-title--line-height: 1.2; /* 36px */
+  --text-card-title--letter-spacing: -0.02em;
+  --text-copy: 1.125rem; /* 18px section lead, card copy, glass panel titles */
+  --text-copy--line-height: 1.55556; /* 28px */
+  --text-copy--letter-spacing: -0.01em;
+  --text-metric: 2.5rem; /* 40px big numbers in the glass panels */
+  --text-metric--line-height: 1;
+  --text-metric--letter-spacing: -0.03em;
+  --text-small: 0.9375rem; /* 15px footers, tiles, footnote. No tracking */
+  --text-small--line-height: 1.53333; /* 23px */
 
   /* Merriweather Black logo lettering (23.865px) */
   --text-logo: 1.49156rem;
@@ -101,6 +152,8 @@
   /* Elevation */
   --shadow-card: 0 4px 4px 0 rgb(0 0 0 / 0.15); /* email cards, callouts */
   --shadow-card-raised: 0 4px 4px 0 rgb(0 0 0 / 0.25); /* feature card */
+  /* Outcome card glass. Tint it with the card's deep color: `shadow-glass shadow-tide-deep/28` */
+  --shadow-glass: 0 13px 28px 0 rgb(0 0 0 / 0.28);
 
   /* Hero night stars: gentle twinkle */
   --animate-twinkle: twinkle 5s ease-in-out infinite;

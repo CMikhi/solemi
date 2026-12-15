@@ -42,24 +42,36 @@ pages should look like they belong with it.
 | `surface`              | `#ffffff` | cards                                                |
 | `mist`                 | `#e8ecff` | logo letter "S" on midnight                          |
 | `foreground`           | `#111735` | default text color (= midnight)                      |
+| `tide-*`               | deep `#142a53`, tint `#233c5b`, pale `#d7e9fa`, accent `#acd8ff`, glow `#7ebbfc` → glow-end `#afe8ff` | "Lower expenses" outcome card (blue) |
+| `iris-*`               | deep `#231a4c`, tint `#41325e`, pale `#eae1fb`, accent `#decfff` | "Growing your team" outcome card (purple) |
+| `lagoon-*`             | deep `#102f3c`, tint `#254a4c`, pale `#d9f3e9`, accent `#b9f3da` | "Save your team time" outcome card (green) |
 
 The swatch names are ours. Figma leaves them unnamed, so if it names them later, rename the
 tokens to match. `twilight` and `haze` come from the landing page, not the style guide
-swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc-*`,
+swatches. So do the `tide`/`iris`/`lagoon` sets ("What our clients see", node `104:776`). Use
+those only inside the outcome card illustrations: deep = glass shadow (and dark text on accent),
+tint = the glass's solid lower part, pale = small text and faint fills, accent = highlights.
+Live/status dots in those panels use the brand `sunset`. Use only these colors. **Don't use Tailwind's default palette** (`zinc-*`,
 `gray-*`, `blue-*` …) and don't use one-off hex values.
 
 ### Typography
 - **Schibsted Grotesk** (`font-sans`, the default) is the UI and body face. It came from the
-  landing page, because the style guide's Typography card is still empty. Scale (all tracking −2%):
+  landing page, because the style guide's Typography card is still empty. Scale (tracking −2%
+  unless noted):
 
   | Utility        | Size  | Weight   | Use                                  |
   | -------------- | ----- | -------- | ------------------------------------ |
   | `text-display` | 80px (fluid, min 48px) | 600 | hero headline       |
-  | `text-title`   | 50px (fluid, min 36px) | 600 | section titles      |
+  | `text-title`   | 60px / 66px (fluid, min 40px), tracking −3% | 500 | section titles |
   | `text-subtitle`| 30px  | 600      | step headings                        |
   | `text-lead`    | 20px  | 400      | body copy                            |
   | `text-body`    | 16px / 19.09px | 400 | nav, email text                 |
   | `text-caption` | 13px / 19.09px | 400 | meta, usually `text-midnight/73` |
+  | `text-eyebrow` | 14px / 20px, +6% | 500 | capitals above a section title (with `uppercase`), after a `DotGridIcon`, `midnight/80` |
+  | `text-card-title` | 30px / 36px | 400 | outcome card headings |
+  | `text-copy`    | 18px / 28px, −1% | 400 | section lead and card copy (`midnight/75`), glass panel titles |
+  | `text-metric`  | 40px / 1, −3% | 400 | big numbers in glass panels |
+  | `text-small`   | 15px / 23px, no tracking | 400 | panel footers, tiles, footnotes |
 
   Weight, tracking and line-height come with each token, so don't add `font-*`/`tracking-*`.
   Ask before adding sizes outside this scale.
@@ -67,7 +79,8 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
   (`text-logo`, Black 900) and style-guide headings (`text-heading`, Bold 27px).
 
 ### Surfaces & shape
-- Page: `bg-background` (canvas `#ece7e1`). Content sits on white `bg-surface` cards.
+- Page: `bg-background` (canvas `#ece7e1`). Content sits on white `bg-surface` cards. "What our
+  clients see" sits on a full-width white `bg-surface` sheet.
 - Card treatments:
   - Style guide panels: `rounded-card` (21px), no border, no shadow.
   - Landing page content cards and callouts: `rounded-md` (6px) `border border-black/15 shadow-card`.
@@ -75,6 +88,15 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
   - Quiet panel on a dark backdrop (the "How we help refine" inbox): `rounded-card bg-canvas`
     with `midnight` text, no border, no shadow, rows split by `midnight/10` hairlines.
   - Decorative color blocks: `rounded-tile` (4.6px) in `midnight`, `midnight/73` or `twilight`.
+  - Outcome card glass (after a reference the user shared): `rounded-2xl`, clipped, over a
+    `rounded-lg` blurred backdrop. Layers: frosted (`bg-white/15 backdrop-blur-xl`, which also
+    softens the backdrop's bottom edge), a tint that fades in from 50% to the solid tint color
+    where the backdrop ends, film grain, then a `border-white/25` hairline on top.
+    `shadow-glass` colored with the card's deep color at 28%. White text, `white/20` rules,
+    `white/70` captions, pills `rounded-full border-white/25 bg-white/10`.
+  - Film grain: `public/textures/grain.png` (128px tile of noise around 50% gray, from
+    `scripts/generate-grain.mjs`) as a CSS background with `mix-blend-overlay` (opacity 25% on
+    backdrops, 20% on glass). It's the one image served as a CSS background, because it tiles.
 - Dark bands use `bg-midnight` with `text-mist`. The hero is a vertical `ink → midnight`
   gradient.
 - Light theme only. There's no dark mode in the guide, so don't add `dark:` variants.
@@ -151,8 +173,8 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
   - While open, each part (logo, each nav link, "Contact Us", marked `data-tone-probe`) picks its
     own text color from the element under its center: the closest `data-header-tone` wins. `"light"` →
     `midnight` text, anything else → `mist`. Mark light surfaces `data-header-tone="light"` (the
-    beige `OurWork` section, the lip where it starts, the inbox panel) and dark shapes inside them
-    `data-header-tone="dark"` (the `OurWork` decorative blocks). Unmarked = dark.
+    white `OurWork` section, the lip where it starts, the inbox panel) and dark shapes inside them
+    `data-header-tone="dark"` (the `OurWork` card illustrations). Unmarked = dark.
   - With no background, content does show through as it scrolls under the nav, and an item
     sitting across a light/dark edge can't match both halves.
   - The chevron (`ChevronDownIcon`) and the logo take the text color.
@@ -163,8 +185,8 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
   - **Look:** it picks up where the hero ends. The hero's buildings carry on below its bottom
     edge and fade out (`public/landing/skyline-base.svg`, from `scripts/generate-skyline.py`),
     sized and centered exactly like the hero's scene frame so the lines meet at the seam. The
-    backdrop is Figma's about-section gradient (midnight → twilight → haze), and the beige page
-    starts again below as a `rounded-t-card` sheet.
+    backdrop is Figma's about-section gradient (midnight → twilight → haze), and the white
+    "What our clients see" sheet starts below as a `rounded-t-card` lip.
   - **Style:** simple and clean, with smaller type than Figma's frames (the user's call, after a
     Mercury reference). No card: `mist` text sits straight on the backdrop, aligned to the site
     header's content edges (heading under the logo).
@@ -188,6 +210,31 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
   - Pinning only happens on `pinnable:` screens (a custom variant in `globals.css`: lg+, at least
     704px tall, motion allowed). Elsewhere (phones, short screens, reduced motion) the section
     isn't pinned and every step shows open.
+- **"What our clients see"** ([our-work.tsx](components/landing/our-work.tsx),
+  [outcome-card.tsx](components/landing/outcome-card.tsx)). Figma: `104:776`.
+  Restyled after a reference the user shared (an "Intelligence Across Every Workflow" section):
+  lighter type, an icon in the eyebrow, grainy frosted glass panels laid out like small apps.
+  Figma's copy, colors and backdrops stay.
+  - **Layout:** white sheet. Centered eyebrow ("Client outcomes" after a `DotGridIcon`),
+    `text-title`, and a `text-copy` lead at `midnight/75`. Then three outcome cards (`OUTCOMES`) in
+    a 1276px row, 20px apart, and a `text-small` footnote at `midnight/70`. The cards are one
+    column on phones, two from md (the third centered below), and three from xl.
+  - **Cards:** `<OutcomeCard theme="tide" | "iris" | "lagoon">`: a backdrop with a glass panel
+    inset 40px (44px from the top, hanging ~95px below it), then a `text-card-title` heading (no
+    colon) and `text-copy` at `midnight/75`. The panel: header row (16px icon, `text-copy` title,
+    an accessory on the right: a round "more" button, a `GlassPill`), the content, and a footer
+    below a rule. Content uses `Metric` (caption, `text-metric` number, chip) and captioned
+    `Row`s with capsule bars. The illustration is `role="img"` with a written `description`.
+  - **Numbers** (33% savings, 67% left, 75% team time from 25%) are read off Figma's bars and
+    blocks. They're illustrative, covered by the footnote. Keep them in step with the graphics.
+  - **Scaling:** the backdrop + glass are drawn at 412 × 386 and scaled as one piece only when the
+    column is narrower (`@max-[412px]:[scale:tan(atan2(100cqw,412px))]`; `tan(atan2(a,b))` turns
+    a/b into the plain number `scale` needs). Don't reflow the insides: the "Task routing"
+    diagram doesn't fit a phone column without scaling.
+  - **Backdrops:** Figma's "Gradient backdrop" SVGs use large blurs, so they're baked:
+    `scripts/assets/outcome-{costs,routing,week}.svg` (Figma exports, unchanged) →
+    `node scripts/bake-outcome-backdrops.mjs` (needs Google Chrome; renders the corners square so
+    CSS can round them) → `public/landing/outcome-*.webp` (2×, ~7 KB each).
 
 ---
 
@@ -351,7 +398,7 @@ None exists. If Code Connect is set up later, put `*.figma.tsx` files next to th
   Next 16 accepts only the values listed in `images.qualities`. To use another quality, add it to
   `next.config.ts` first. SVGs are passed through un-optimized automatically. Don't enable
   `dangerouslyAllowSVG`. SVGs with filters (`feTurbulence`, `feDisplacementMap`, large blurs)
-  must be baked to raster first (see the hero clouds).
+  must be baked to raster first (see the hero clouds and the outcome card backdrops).
 - **Remote images / CDN:** none configured. Allowing a remote host means adding
   `images.remotePatterns` in [next.config.ts](next.config.ts). Don't add one without asking.
 
@@ -362,7 +409,9 @@ None exists. If Code Connect is set up later, put `*.figma.tsx` files next to th
 - **Current state:** Figma-exported SVGs are saved as files and rendered with `next/image` so
   the asset stays exact. Brand marks are in `public/brand/`. Landing art and icons
   are in `public/landing/`. Icons that change color live in `components/icons/` (e.g.
-  `ChevronDownIcon`, from the Figma nav chevron). There's no icon package.
+  `ChevronDownIcon`, from the Figma nav chevron; the outcome cards' `TrendDownIcon`, `MergeIcon`,
+  `CalendarIcon`, `CheckCircleIcon`, `MoreVerticalIcon` and the eyebrow's `DotGridIcon`, drawn
+  for the restyle since Figma has none). There's no icon package.
 - **Exported Figma assets:** download them (§4) and use the file as-is. Don't redraw them or
   inline their paths.
 - **Icons that must change color with CSS** (e.g. the same glyph in several colors): make them a
@@ -429,7 +478,7 @@ solemi/
 │   └── favicon.ico
 ├── components/
 │   ├── brand/           # SolemiLogo, SolemiAvatar
-│   └── landing/         # Hero, SiteHeader, HowWeHelp, EmailCard, OurWork
+│   └── landing/         # Hero, SiteHeader, HowWeHelp, EmailCard, OurWork, OutcomeCard
 ├── lib/                 # (to create) shared helpers
 ├── public/              # static assets served from /
 ├── next.config.ts       # cacheComponents, partialPrefetching, Tailwind Turbopack loader

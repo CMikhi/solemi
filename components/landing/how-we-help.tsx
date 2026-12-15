@@ -65,7 +65,7 @@ function SkylineBase() {
  *
  * The section picks up where the hero ends: the hero's buildings carry on and fade into a
  * dark → haze backdrop (Figma's about-section gradient), and the content sits straight on it.
- * The beige page starts again below as a rounded sheet.
+ * The white "What our clients see" sheet starts below, rounded.
  *
  * Left: the steps, a plain list divided by hairlines. Right: an inbox panel, one email per step.
  * While the user scrolls, the content stays pinned and walks through the steps
@@ -150,8 +150,8 @@ export function HowWeHelp() {
         </div>
       </HowWeHelpScroll>
 
-      {/* The beige page starts again as a rounded sheet (light, for the site header's tone) */}
-      <div aria-hidden="true" data-header-tone="light" className="h-[21px] rounded-t-card bg-canvas" />
+      {/* The white "What our clients see" sheet starts here, rounded (light, for the site header's tone) */}
+      <div aria-hidden="true" data-header-tone="light" className="h-[21px] rounded-t-card bg-surface" />
     </section>
   );
 }
