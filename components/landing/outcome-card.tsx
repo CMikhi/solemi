@@ -1,30 +1,18 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 
-/** Each card's colors (tokens in globals.css). `--tint` feeds the glass's tint layer. */
+/**
+ * Each card's brand color, named after it. The backdrop carries the color (baked in
+ * scripts/bake-outcome-backdrops.mjs). `--tint` is the brand dark the glass turns into where the
+ * backdrop ends.
+ */
 const themes = {
-  tide: {
-    vars: "[--tint:var(--color-tide-tint)]",
-    shadow: "shadow-tide-deep/28",
-    text: "text-tide-pale",
-  },
-  iris: {
-    vars: "[--tint:var(--color-iris-tint)]",
-    shadow: "shadow-iris-deep/28",
-    text: "text-iris-pale",
-  },
-  lagoon: {
-    vars: "[--tint:var(--color-lagoon-tint)]",
-    shadow: "shadow-lagoon-deep/28",
-    text: "text-lagoon-pale",
-  },
+  sky: "[--tint:var(--color-midnight)]",
+  dusk: "[--tint:var(--color-twilight)]",
+  sun: "[--tint:var(--color-midnight)]",
 } as const;
 
 export type OutcomeTheme = keyof typeof themes;
-
-/** Film grain (scripts/generate-grain.mjs). 50% gray under `overlay`, so it adds speckle only. */
-const grain =
-  "pointer-events-none absolute inset-0 bg-[url(/textures/grain.png)] bg-size-[128px] mix-blend-overlay";
 
 /** A small rounded pill in a glass panel's header ("Auto", "This week ▾") */
 export function GlassPill({ children }: { children: ReactNode }) {
@@ -55,10 +43,10 @@ type OutcomeCardProps = {
 
 /**
  * One "What our clients see" card: a frosted glass panel laid out like a small app screen, over a
- * blurred gradient backdrop, then a heading and a line of copy.
+ * blurred gradient backdrop, then a centered heading and a line of copy.
  *
  * The glass: a milky, blurring layer (it softens the backdrop's bottom edge), a tint that turns
- * solid where the backdrop ends, film grain, and a light hairline border.
+ * solid where the backdrop ends, and a light hairline border.
  *
  * The illustration is drawn at a fixed 412 × 386 and scaled down as a whole when the column is
  * narrower, so it keeps its exact layout at every width. `tan(atan2(a, b))` is a/b as a plain
@@ -76,7 +64,6 @@ export function OutcomeCard({
   children,
   footer,
 }: OutcomeCardProps) {
-  const t = themes[theme];
   return (
     <article>
       <div
@@ -86,38 +73,40 @@ export function OutcomeCard({
         className="@container relative aspect-[412/386]"
       >
         <div
-          className={`absolute left-0 top-0 h-[386px] w-[412px] origin-top-left @max-[412px]:[scale:tan(atan2(100cqw,412px))] ${t.vars}`}
+          className={`absolute left-0 top-0 h-[386px] w-[412px] origin-top-left @max-[412px]:[scale:tan(atan2(100cqw,412px))] ${themes[theme]}`}
         >
-          <div className="absolute inset-x-0 top-0 h-[291px] overflow-hidden rounded-lg">
-            <Image src={backdrop} alt="" width={412} height={291} className="size-full" />
-            <div className={`${grain} opacity-25`} />
-          </div>
+          <Image
+            src={backdrop}
+            alt=""
+            width={412}
+            height={291}
+            className="absolute inset-x-0 top-0 h-[291px] w-full rounded-lg"
+          />
 
-          <div
-            className={`absolute left-10 top-11 h-[342px] w-[332px] overflow-hidden rounded-2xl text-white shadow-glass ${t.shadow}`}
-          >
+          <div className="absolute left-10 top-11 h-[342px] w-[332px] overflow-hidden rounded-2xl text-mist shadow-glass shadow-midnight/28">
             {/* Frosted: lightens and blurs what's behind */}
             <div className="absolute inset-0 rounded-2xl bg-white/15 backdrop-blur-xl" />
             {/* Tint: clear at the top, solid from where the backdrop ends (72%) */}
             <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_50%,color-mix(in_srgb,var(--tint)_40%,transparent)_64%,color-mix(in_srgb,var(--tint)_72%,transparent)_74%,color-mix(in_srgb,var(--tint)_86%,transparent)_88%)]" />
-            <div className={`${grain} opacity-20`} />
             <div className="pointer-events-none absolute inset-0 rounded-2xl border border-white/25" />
 
             <div className="relative flex h-full flex-col px-5">
-              <div className="flex h-15 shrink-0 items-center gap-2.5 border-b border-white/20">
+              <div className="flex h-15 shrink-0 items-center gap-2.5 border-b border-mist/20">
                 {icon}
-                <p className="text-copy">{panelTitle}</p>
+                <p className="text-body">{panelTitle}</p>
                 <div className="ml-auto">{accessory}</div>
               </div>
-              <div className="flex flex-1 flex-col pt-4">{children}</div>
-              <div className={`border-t border-white/20 py-3.5 text-small ${t.text}`}>{footer}</div>
+              <div className="flex flex-1 flex-col pt-5">{children}</div>
+              <div className="border-t border-mist/20 py-3.5 text-caption text-mist/70">{footer}</div>
             </div>
           </div>
         </div>
       </div>
 
-      <h3 className="mt-9 text-card-title">{title}</h3>
-      <p className="mt-3 max-w-[380px] text-pretty text-copy text-midnight/75">{body}</p>
+      <div className="mt-6 text-center">
+        <h3 className="text-lead">{title}</h3>
+        <p className="mx-auto mt-2 max-w-95 text-pretty text-body text-midnight/70">{body}</p>
+      </div>
     </article>
   );
 }

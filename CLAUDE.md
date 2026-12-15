@@ -43,16 +43,12 @@ pages should look like they belong with it.
 | `mist`                 | `#e8ecff` | logo letter "S" on midnight                          |
 | `night`                | `#0d1227` | site header bar, once the page is scrolled (the user's pick) |
 | `foreground`           | `#111735` | default text color (= midnight)                      |
-| `tide-*`               | deep `#142a53`, tint `#233c5b`, pale `#d7e9fa`, accent `#acd8ff`, glow `#7ebbfc` → glow-end `#afe8ff` | "Lower expenses" outcome card (blue) |
-| `iris-*`               | deep `#231a4c`, tint `#41325e`, pale `#eae1fb`, accent `#decfff` | "Growing your team" outcome card (purple) |
-| `lagoon-*`             | deep `#102f3c`, tint `#254a4c`, pale `#d9f3e9`, accent `#b9f3da` | "Save your team time" outcome card (green) |
 
 The swatch names are ours. Figma leaves them unnamed, so if it names them later, rename the
 tokens to match. `twilight` and `haze` come from the landing page, not the style guide
-swatches. So do the `tide`/`iris`/`lagoon` sets ("What our clients see", node `104:776`). Use
-those only inside the outcome card illustrations: deep = glass shadow (and dark text on accent),
-tint = the glass's solid lower part, pale = small text and faint fills, accent = highlights.
-Live/status dots in those panels use the brand `sunset`. Use only these colors. **Don't use Tailwind's default palette** (`zinc-*`,
+swatches. Figma's "What our clients see" (node `104:776`) uses its own blue, purple and green;
+the site draws it in brand colors instead (the user's call), so don't bring those back. Use only
+these colors. **Don't use Tailwind's default palette** (`zinc-*`,
 `gray-*`, `blue-*` …) and don't use one-off hex values.
 
 ### Typography
@@ -63,19 +59,15 @@ Live/status dots in those panels use the brand `sunset`. Use only these colors. 
   | Utility        | Size  | Weight   | Use                                  |
   | -------------- | ----- | -------- | ------------------------------------ |
   | `text-display` | 80px (fluid, min 48px) | 600 | hero headline       |
-  | `text-title`   | 60px / 66px (fluid, min 40px), tracking −3% | 500 | section titles |
-  | `text-subtitle`| 30px  | 600      | step headings                        |
-  | `text-lead`    | 20px  | 400      | body copy                            |
-  | `text-body`    | 16px / 19.09px | 400 | nav, email text                 |
-  | `text-caption` | 13px / 19.09px | 400 | meta, usually `text-midnight/73` |
-  | `text-eyebrow` | 14px / 20px, +6% | 500 | capitals above a section title (with `uppercase`), after a `DotGridIcon`, `midnight/80` |
-  | `text-card-title` | 30px / 36px | 400 | outcome card headings |
-  | `text-copy`    | 18px / 28px, −1% | 400 | section lead and card copy (`midnight/75`), glass panel titles |
-  | `text-metric`  | 40px / 1, −3% | 400 | big numbers in glass panels |
-  | `text-small`   | 15px / 23px, no tracking | 400 | panel footers, tiles, footnotes |
+  | `text-title`   | 50px (fluid, min 36px) | 600 | large section titles (unused at the moment) |
+  | `text-subtitle`| 30px  | 600      | section headings, glass panel headlines |
+  | `text-lead`    | 20px  | 400      | step titles, card headings           |
+  | `text-body`    | 16px / 19.09px | 400 | nav, email text, section and card copy (`/70`) |
+  | `text-caption` | 13px / 19.09px | 400 | meta and labels, usually `text-midnight/73` |
 
   Weight, tracking and line-height come with each token, so don't add `font-*`/`tracking-*`.
-  Ask before adding sizes outside this scale.
+  Every section uses this same scale and nothing else (the user asked for one consistent set
+  across the site). Ask before adding sizes outside it.
 - **Merriweather** (`font-display`) is the brand face. It's only for the logo lettering
   (`text-logo`, Black 900) and style-guide headings (`text-heading`, Bold 27px).
 
@@ -92,12 +84,9 @@ Live/status dots in those panels use the brand `sunset`. Use only these colors. 
   - Outcome card glass (after a reference the user shared): `rounded-2xl`, clipped, over a
     `rounded-lg` blurred backdrop. Layers: frosted (`bg-white/15 backdrop-blur-xl`, which also
     softens the backdrop's bottom edge), a tint that fades in from 50% to the solid tint color
-    where the backdrop ends, film grain, then a `border-white/25` hairline on top.
-    `shadow-glass` colored with the card's deep color at 28%. White text, `white/20` rules,
-    `white/70` captions, pills `rounded-full border-white/25 bg-white/10`.
-  - Film grain: `public/textures/grain.png` (128px tile of noise around 50% gray, from
-    `scripts/generate-grain.mjs`) as a CSS background with `mix-blend-overlay` (opacity 25% on
-    backdrops, 20% on glass). It's the one image served as a CSS background, because it tiles.
+    where the backdrop ends, then a `border-white/25` hairline on top. No grain or noise (the
+    user had it removed). `shadow-glass shadow-midnight/28`. `mist` text, `mist/20` rules,
+    `mist/70` captions, pills `rounded-full border-white/25 bg-white/10`.
 - Dark bands use `bg-midnight` with `text-mist`. The hero is a vertical `ink → midnight`
   gradient.
 - Light theme only. There's no dark mode in the guide, so don't add `dark:` variants.
@@ -161,11 +150,35 @@ Live/status dots in those panels use the brand `sunset`. Use only these colors. 
   hero panel's `container-type` would trap a fixed element).
   - Its spacing never changes as the user scrolls: 24px above and below the 24px content row,
     72px in all. (Figma has 31px above; the user asked for a slimmer bar.)
-  - **Open** (only at the very top of the page, `scrollY` 0): no background. It lets clicks
-    through; only its links take them (`pointer-events-auto`).
-  - **Bar** (`data-scrolled`, as soon as the page is scrolled at all): a solid `night` (`#0d1227`)
-    background that fades in, no line, `mist` text everywhere, and it takes clicks. The user's
-    call: one fixed color, shown only once the user scrolls.
+  - **Open** (only at the very top of the page, `scrollY` 0, no menu open): no background. It
+    lets clicks through; only its links take them (`pointer-events-auto`).
+  - **Bar** (`data-scrolled`, as soon as the page is scrolled at all, or while a nav menu is open,
+    via CSS `has-[:popover-open]:`): a solid `night` (`#0d1227`) background that fades in, no
+    line, `mist` text everywhere, and it takes clicks. The user's call: one fixed color, shown
+    only once the user scrolls, and the same color as the dropdown while one is open.
+  - **Nav** (lg+ only): "Services", "AI Transformations", "How It Works", "Q&A" (the user's labels).
+    Each tab is a pill (`h-8 rounded-full`) over the 24px row, so the header's height doesn't
+    change. The chevron sits after the label (the user's call), on "Services" and "Q&A" (as in
+    Figma). "Q&A" has no menu yet.
+  - **Services menu** ([services-menu.tsx](components/landing/services-menu.tsx)), after a Mercury
+    mega-menu reference the user shared. What they liked is the hairlines: a full-width `night`
+    panel hanging from the bar, square corners (the user's call), `mist/15` lines under the nav row, between the
+    three service columns, and above a "See client outcomes" link row (`text-subtitle` + a round
+    `ArrowRightIcon` button). Columns: Solemi Transformation, Solemi Creative, Solemi Growth, each a
+    link with a `text-lead` title, an arrow that slides in on hover, and a `text-body` summary at
+    `mist/70`. Content lives in `SERVICES`.
+    - Clicking "Services" opens it. While open, the header bar is `night` like the menu, the tab
+      is marked (`bg-mist/20` pill with a ring, as in the reference), and its chevron points up.
+      Closed, the chevron points down. These three are pure CSS off the popover's open state
+      (`has-[:popover-open]:` on the header, the `menu-open:` variant in `globals.css` for
+      anything inside the tab's `data-nav-menu` wrapper), so they never drift from the menu.
+      Keep them out of JavaScript.
+    - It's a native popover (`popover` + `popoverTarget`): the browser handles Escape, click
+      outside, focus order and the trigger's expanded state for screen readers (don't set
+      `aria-expanded` by hand). `SiteHeaderBar` closes it when one of its links is followed or
+      the screen drops below lg, and keeps the text tones right. Don't give the popover element
+      a `display` class (it would override the closed popover's `display: none`); lay out an
+      inner element instead.
   - Anchor jumps clear the bar: `<html>` has `scroll-pt-header-bar` (72px). `--spacing-header`
     (48px) is the content row, used to center the pinned content below the header.
   - While open, each part (logo, each nav link, "Contact Us", marked `data-tone-probe`) picks its
@@ -174,7 +187,8 @@ Live/status dots in those panels use the brand `sunset`. Use only these colors. 
     white `OurWork` section, the lip where it starts, the inbox panel) and dark shapes inside them
     `data-header-tone="dark"` (the `OurWork` card illustrations). Unmarked = dark. An item sitting
     across a light/dark edge can't match both halves.
-  - The chevron (`ChevronDownIcon`) and the logo take the text color.
+  - The chevron (`ChevronDownIcon`) and the logo take the text color. Nav tabs show keyboard focus
+    as an outline in the text color, not the browser's blue.
   - The hero headline's `mt-[175px]` is measured from the top of the screen, since the header
     overlays the hero.
 - **"How we help refine"** ([how-we-help.tsx](components/landing/how-we-help.tsx),
@@ -211,28 +225,40 @@ Live/status dots in those panels use the brand `sunset`. Use only these colors. 
 - **"What our clients see"** ([our-work.tsx](components/landing/our-work.tsx),
   [outcome-card.tsx](components/landing/outcome-card.tsx)). Figma: `104:776`.
   Restyled after a reference the user shared (an "Intelligence Across Every Workflow" section):
-  lighter type, an icon in the eyebrow, grainy frosted glass panels laid out like small apps.
-  Figma's copy, colors and backdrops stay.
-  - **Layout:** white sheet. Centered eyebrow ("Client outcomes" after a `DotGridIcon`),
-    `text-title`, and a `text-copy` lead at `midnight/75`. Then three outcome cards (`OUTCOMES`) in
-    a 1276px row, 20px apart, and a `text-small` footnote at `midnight/70`. The cards are one
-    column on phones, two from md (the third centered below), and three from xl.
-  - **Cards:** `<OutcomeCard theme="tide" | "iris" | "lagoon">`: a backdrop with a glass panel
-    inset 40px (44px from the top, hanging ~95px below it), then a `text-card-title` heading (no
-    colon) and `text-copy` at `midnight/75`. The panel: header row (16px icon, `text-copy` title,
-    an accessory on the right: a round "more" button, a `GlassPill`), the content, and a footer
-    below a rule. Content uses `Metric` (caption, `text-metric` number, chip) and captioned
-    `Row`s with capsule bars. The illustration is `role="img"` with a written `description`.
-  - **Numbers** (33% savings, 67% left, 75% team time from 25%) are read off Figma's bars and
-    blocks. They're illustrative, covered by the footnote. Keep them in step with the graphics.
+  an icon in the eyebrow, frosted glass panels laid out like small apps. Figma's copy and
+  backdrop shapes stay. Type, spacing and colors follow the rest of the site.
+  - **Layout:** white sheet, with the same content edges as "How we help refine"
+    (`max-w-[1454px] lg:pl-[92px] lg:pr-[84px]`, `px-6` on phones) and its bottom padding. Centered
+    header: a `text-caption` eyebrow at `midnight/73` ("Client outcomes" after a `DotGridIcon`,
+    sentence case like the inbox's caption), a `text-subtitle` heading, and a `text-body` lead at
+    `midnight/70`. Then three outcome cards (`OUTCOMES`), 20px apart. No footnote. The cards are
+    one column on phones, two from md (the third centered below), and three from xl.
+  - **Cards:** `<OutcomeCard theme="sky" | "dusk" | "sun">`: a backdrop with a glass panel inset
+    40px (44px from the top, hanging ~95px below it), then a centered `text-lead` heading (no
+    colon) and `text-body` copy at `midnight/70`. The panel: header row (16px icon, `text-body`
+    title, an accessory on the right: a round "more" button, a `GlassPill`), the content, and a
+    `text-caption` footer below a rule. Content uses a `Headline` (`text-subtitle` words) and
+    captioned `Row`s with capsule bars. The illustration is `role="img"` with a written
+    `description`.
+  - **Colors:** one brand color per card over the brand darks: "Lower expenses" `sky`, "Growing
+    your team" `dusk`, "Save your team time" the logo sun (`sun` → `sunset`). The color is in the
+    backdrop and the card's highlights (bars, the "AI handles it" tile's text, the team's blocks).
+    The glass turns `midnight` (sky, sun) or `twilight` (dusk) at the bottom. Faint fills and
+    small marks use `mist` at an opacity.
+  - **Numbers** (100% → 67% of costs, team time 25% → 75%) are read off Figma's bars and blocks.
+    The big line in each panel is words ("Potential savings", "Time for the team"); the
+    percentages are small labels beside the graphics (the user's pick, once the "illustrative"
+    footnote was removed). Keep them in step with the graphics.
   - **Scaling:** the backdrop + glass are drawn at 412 × 386 and scaled as one piece only when the
     column is narrower (`@max-[412px]:[scale:tan(atan2(100cqw,412px))]`; `tan(atan2(a,b))` turns
     a/b into the plain number `scale` needs). Don't reflow the insides: the "Task routing"
     diagram doesn't fit a phone column without scaling.
   - **Backdrops:** Figma's "Gradient backdrop" SVGs use large blurs, so they're baked:
     `scripts/assets/outcome-{costs,routing,week}.svg` (Figma exports, unchanged) →
-    `node scripts/bake-outcome-backdrops.mjs` (needs Google Chrome; renders the corners square so
-    CSS can round them) → `public/landing/outcome-*.webp` (2×, ~7 KB each).
+    `node scripts/bake-outcome-backdrops.mjs` (needs Google Chrome; swaps Figma's colors for
+    brand colors, see `CARDS`, and renders the corners square so CSS can round them) →
+    `public/landing/outcome-*.webp` (2×, 7–10 KB each). After a re-bake, clear
+    `.next/cache/images` (and `.next/dev/cache/images`): next/image keeps serving the old ones.
 
 ---
 
@@ -407,7 +433,8 @@ None exists. If Code Connect is set up later, put `*.figma.tsx` files next to th
 - **Current state:** Figma-exported SVGs are saved as files and rendered with `next/image` so
   the asset stays exact. Brand marks are in `public/brand/`. Landing art and icons
   are in `public/landing/`. Icons that change color live in `components/icons/` (e.g.
-  `ChevronDownIcon`, from the Figma nav chevron; the outcome cards' `TrendDownIcon`, `MergeIcon`,
+  `ChevronDownIcon`, from the Figma nav chevron; the Services menu's `ArrowRightIcon`, drawn to
+  match it; the outcome cards' `TrendDownIcon`, `MergeIcon`,
   `CalendarIcon`, `CheckCircleIcon`, `MoreVerticalIcon` and the eyebrow's `DotGridIcon`, drawn
   for the restyle since Figma has none). There's no icon package.
 - **Exported Figma assets:** download them (§4) and use the file as-is. Don't redraw them or
@@ -476,7 +503,7 @@ solemi/
 │   └── favicon.ico
 ├── components/
 │   ├── brand/           # SolemiLogo, SolemiAvatar
-│   └── landing/         # Hero, SiteHeader, HowWeHelp, EmailCard, OurWork, OutcomeCard
+│   └── landing/         # Hero, SiteHeader, ServicesMenu, HowWeHelp, EmailCard, OurWork, OutcomeCard
 ├── lib/                 # (to create) shared helpers
 ├── public/              # static assets served from /
 ├── next.config.ts       # cacheComponents, partialPrefetching, Tailwind Turbopack loader
