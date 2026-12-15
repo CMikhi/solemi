@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
 /*
+ * Screens where a scroll-pinned section ("How we help refine") fits and may animate: lg width
+ * or wider, at least 680px tall (its 614px card plus margins), and motion allowed. Elsewhere the
+ * section isn't pinned and shows every step open.
+ */
+@custom-variant pinnable (@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 42.5rem));
+
+/*
  * Solemi design tokens.
  * Source of truth: Figma "Solemi" → "branding section" style guide (node 104:237).
  * The Figma file has no variables yet; values below are the raw swatches from that frame.

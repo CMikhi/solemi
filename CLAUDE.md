@@ -128,6 +128,16 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
   - **How it's driven:** the state comes from the CSS variables `--hero-a`, `--hero-b`,
     `--hero-l` and `--scene-drop`. The tunable constants are at the top of `hero-scroll.tsx`.
   - **Reduced motion:** with `prefers-reduced-motion`, the hero isn't pinned and shows the final state.
+- **"How we help refine" scroll** ([how-we-help.tsx](components/landing/how-we-help.tsx),
+  [how-we-help-scroll.tsx](components/landing/how-we-help-scroll.tsx)): the right side is an email
+  thread. Figma states: `104:528` (step 1), `104:692` (step 2), `104:735` (step 3).
+  - The card stays pinned for 150svh of scroll, 50svh per step. Content lives in `STEPS`.
+  - The active step's summary opens on the left. Its email opens to 299px and the others collapse
+    to their 71px headers. The inbox always stays in chronological order.
+  - Anything that opens with a step goes in a `<StepFold step={i}>`.
+  - Pinning only happens on `pinnable:` screens (a custom variant in `globals.css`: lg+, at least
+    680px tall, motion allowed). Elsewhere (phones, short screens, reduced motion) the section
+    isn't pinned and every step shows open.
 
 ---
 
