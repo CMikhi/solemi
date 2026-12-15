@@ -14,11 +14,14 @@ export const START_DY = 368;
  * pre-load frame coordinates inside viewBox CLOUDS_VB. As the buildings rise, each layer rises by `parallax` × the buildings'
  * travel, which makes the clouds read as farther away. Opacity goes from `night` to `day` as
  * the sky lightens.
+ *
+ * The images are baked from filter-heavy SVGs (scripts/bake-clouds.mjs). Never point these at
+ * the SVGs: browsers re-run the filters on every zoom step, which froze the page.
  */
 export const CLOUDS_VB = { x: -300, y: 100, w: 2060, h: 1200 };
 export const CLOUD_LAYERS = [
-  { src: "/landing/clouds-back.svg", parallax: 0.3, night: 0.06, day: 0.3 },
-  { src: "/landing/clouds-front.svg", parallax: 0.55, night: 0.09, day: 0.42 },
+  { src: "/landing/clouds-back.webp", parallax: 0.3, night: 0.06, day: 0.3 },
+  { src: "/landing/clouds-front.webp", parallax: 0.55, night: 0.09, day: 0.42 },
 ] as const;
 
 /**

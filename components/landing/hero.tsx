@@ -43,17 +43,26 @@ const START_Y = pct(START_DY, FRAME_H);
 // Sun geometry lives in hero-scene.ts. It peeks up from the gap at rest and ends fully visible in it.
 const SUN_RISE = pct(SUN_REST_TOP - SUN_END_TOP, SUN_D); // translate % of the sun's own height
 
+// Rendered width of the cloud images, for next/image's `sizes`. They're CLOUDS_VB.w / FRAME_W of the
+// frame, which is max(panel width, panel height × FRAME_W / FRAME_H, 1000px), and the panel fills the viewport.
+const vw = (CLOUDS_VB.w / FRAME_W) * 100;
+const vh = (CLOUDS_VB.w / FRAME_H) * 100;
+const CLOUDS_SIZES = `max(${vw.toFixed(1)}vw, ${vh.toFixed(1)}vh, ${Math.round(vw * 10)}px)`;
+
 export function Hero() {
   return (
     <HeroScroll
-      className="relative h-[260svh] motion-reduce:h-auto"
+      // Track = panel height + 1.6 screens of scroll. Built from the panel's own height (keep the
+      // 560px in sync with its min-h), so zooming in until the panel hits its minimum doesn't eat into
+      // the scroll and rush the animation.
+      className="relative h-[calc(max(100svh,560px)_+_160svh)] motion-reduce:h-auto"
       panelClassName="sticky top-0 isolate h-svh min-h-[560px] overflow-hidden bg-linear-to-b from-ink to-midnight [container-type:size] motion-reduce:[--hero-a:1] motion-reduce:[--hero-b:1] motion-reduce:[--hero-l:1]"
     >
       {/* Day sky, faded in as the sun rises: deep blue overhead (keeps the nav and headline
           readable), lightening to the brand sky blue from 70% down */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-linear-to-b from-zenith via-haze via-30% to-sky to-70%"
+        className="absolute inset-0 -z-20 bg-linear-to-b from-zenith via-haze via-30% to-sky to-70% will-change-[opacity]"
         style={{ opacity: "var(--hero-l, 0)" }}
       />
 
@@ -83,7 +92,10 @@ export function Hero() {
               alt=""
               width={CLOUDS_VB.w}
               height={CLOUDS_VB.h}
-              priority
+              sizes={CLOUDS_SIZES}
+              loading="eager"
+              // Faint at first, so let the buildings and sun load first
+              fetchPriority="low"
               className="absolute max-w-none"
               style={{
                 left: pct(CLOUDS_VB.x, FRAME_W),
@@ -108,7 +120,7 @@ export function Hero() {
             alt=""
             width={309}
             height={309}
-            priority
+            loading="eager"
             className="absolute h-auto max-w-none will-change-transform"
             style={{
               left: pct(SUN_LEFT, FRAME_W),
@@ -123,7 +135,8 @@ export function Hero() {
             alt=""
             width={1620}
             height={913}
-            priority
+            loading="eager"
+            fetchPriority="high"
             className="absolute top-0 h-full max-w-none"
             style={{ left: pct(-80, FRAME_W), width: pct(1620, FRAME_W) }}
           />

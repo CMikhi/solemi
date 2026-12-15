@@ -108,12 +108,17 @@ swatches. Use only these colors. **Don't use Tailwind's default palette** (`zinc
   - **Stars:** [night-stars.tsx](components/landing/night-stars.tsx) draws about 150 tiny dots
     (not star shapes) in `mist`, behind the buildings. They fade out by the time the day sky is
     55% in. About a third twinkle (`animate-twinkle`, motion-safe only). Positions are seeded,
-    so they're the same on every render.
-  - **Clouds:** two layers of solid, blocky cloud banks in `mist` (`public/landing/clouds-back.svg`
-    and `clouds-front.svg`) behind the buildings. They're the shapes of Figma's blocked-in banks
+    so they're the same on every render. The twinkling stars sit in 3 layers (`TWINKLE`), each
+    blinking as a whole with its own period, so the animation runs on the GPU. Don't animate
+    individual circles: that repaints the whole sky every frame.
+  - **Clouds:** two layers of solid, blocky cloud banks in `mist` (`public/landing/clouds-back.webp`
+    and `clouds-front.webp`) behind the buildings. They're the shapes of Figma's blocked-in banks
     (pre-load frame, "Group 14", exported to `scripts/assets/clouds-figma.svg`), with the same
     ragged-edge noise texture as in Figma and a light fringe of wispy streaks. They're generated
-    by `scripts/generate-clouds.py`. As the buildings rise, the back layer rises at 0.3× their
+    by `scripts/generate-clouds.py`. It draws them as filter-heavy SVGs in `scripts/assets/`, then
+    runs `scripts/bake-clouds.mjs` (needs Google Chrome) to render those once into the WebP
+    images. Never serve the SVGs: browsers re-run the filters on every zoom step, which froze the
+    page (7–19 s per zoom step, measured). next/image serves the images as ~10 KB AVIF. As the buildings rise, the back layer rises at 0.3× their
     speed and the front layer at 0.55× (parallax). Each fades from a faint night opacity (close
     to Figma's dark navy banks) to lighter day clouds. Layer settings are in `CLOUD_LAYERS` in
     `hero-scene.ts`, and the look (edge softness, shading, wisps) is in `STYLE` in the script.
@@ -274,17 +279,19 @@ None exists. If Code Connect is set up later, put `*.figma.tsx` files next to th
   (`/hero.png`). Images used by a single component can instead be imported statically
   (`import hero from "./hero.png"`). That gives automatic width/height/blur placeholder.
 - **Always render raster images with `next/image`**, with `alt` and either a static import or
-  explicit `width`/`height` (or `fill` inside a sized `relative` parent). Add `priority` to
-  the above-the-fold hero/LCP image.
+  explicit `width`/`height` (or `fill` inside a sized `relative` parent). For above-the-fold
+  images use `loading="eager"`, plus `fetchPriority="high"` on the LCP image. `priority` is
+  deprecated in Next 16.
 - **Figma MCP asset URLs** (e.g. `http://localhost:3845/assets/…`) are temporary. **Download each
   one into `public/` (or next to the component) and reference the local copy.** Never ship
   localhost or Figma CDN URLs.
 - Organise as `public/images/<feature>/…` and `public/icons/…` (non-component icons only).
   Use kebab-case file names.
-- **Optimization:** `next/image` serves resized WebP/AVIF on demand. Default `quality` is 75, and
+- **Optimization:** `next/image` serves resized AVIF (WebP fallback, see `images.formats`) on demand. Default `quality` is 75, and
   Next 16 accepts only the values listed in `images.qualities`. To use another quality, add it to
   `next.config.ts` first. SVGs are passed through un-optimized automatically. Don't enable
-  `dangerouslyAllowSVG`.
+  `dangerouslyAllowSVG`. SVGs with filters (`feTurbulence`, `feDisplacementMap`, large blurs)
+  must be baked to raster first (see the hero clouds).
 - **Remote images / CDN:** none configured. Allowing a remote host means adding
   `images.remotePatterns` in [next.config.ts](next.config.ts). Don't add one without asking.
 

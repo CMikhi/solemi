@@ -1,6 +1,13 @@
-"""Generate the hero's cloud layers: public/landing/clouds-back.svg and clouds-front.svg.
+"""Generate the hero's cloud layers: public/landing/clouds-back.webp and clouds-front.webp.
 
 Usage: python3 scripts/generate-clouds.py
+
+Two steps:
+  1. This script draws each layer as an SVG with filters (scripts/assets/clouds-{back,front}.svg).
+     Those SVGs are the source. Don't serve them: browsers re-run the filters on every redraw at
+     a new pixel density (every zoom step), which froze the page.
+  2. It then runs scripts/bake-clouds.mjs, which renders them once in headless Chrome and saves
+     the result as the images the hero uses.
 
 Source: the blocked-in cloud banks in Figma's pre-load frame ("Group 14", node 143:1054),
 exported to scripts/assets/clouds-figma.svg. Each bank is drawn as a solid mass in the
@@ -13,11 +20,12 @@ placement), viewBox VB below. The hero sets each layer's opacity (faint at night
 by day) and moves it with its own parallax factor.
 """
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "scripts/assets/clouds-figma.svg"
-OUT = ROOT / "public/landing"
+OUT = ROOT / "scripts/assets"
 
 # Figma placement of the exported group in the pre-load frame (group 143:1054 plus its
 # effect padding: inset -6.96% / -3.5%).
@@ -118,4 +126,6 @@ for layer, banks in BANKS.items():
         f"<defs>{shade_gradient(layer)}{''.join(filters)}\n</defs>{''.join(bodies)}\n</svg>\n"
     )
     (OUT / f"clouds-{layer}.svg").write_text(svg)
-    print(f"wrote public/landing/clouds-{layer}.svg ({len(svg)} bytes)")
+    print(f"wrote scripts/assets/clouds-{layer}.svg ({len(svg)} bytes)", flush=True)
+
+subprocess.run(["node", str(ROOT / "scripts/bake-clouds.mjs")], check=True)
