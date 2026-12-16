@@ -1,6 +1,6 @@
-"""Generate public/landing/skyline.svg in hero-frame coordinates (1454 x 913).
+"""Generate public/landing/skyline.svg: the hero's buildings and their continuation below it.
 
-Usage: python3 scripts/generate-skyline.py public/landing/skyline.svg [public/landing/skyline-base.svg]
+Usage: python3 scripts/generate-skyline.py public/landing/skyline.svg
 
 Based on the Figma "fake-buildings" lines (104:547), shifted into hero coordinates
 (+114.03 y). Each building is a front face + right side face; verticals lean toward a
@@ -11,6 +11,11 @@ toward a horizontal eye level below the frame.
 Faces are opaque (dark, sky-matched gradients) so the sun can sit *behind* the buildings
 and rise past them. The drawing extends 80px beyond the frame on each side (viewBox
 -80..1540) so the hero can slide the group sideways without exposing an edge.
+
+The hero shows y 0..913 (the frame). Below that the buildings carry on for BASE_H and fade out
+into the dark band under the hero (components/landing/skyline.tsx).
+Keep it an SVG: the strokes are hairlines at any size (non-scaling-stroke), which an image can't
+do, and the file is ~6 KB gzipped.
 """
 import sys
 
@@ -55,7 +60,8 @@ def vline(p, q):  # a line through two points
 GROUND = 1010.0  # eye level sits below the frame, so rows flatten toward the bottom
 
 def face(tl, tr, left_edge, right_edge):
-    return dict(tl=tl, tr=tr, bl=at_y(left_edge, GROUND), br=at_y(right_edge, GROUND))
+    return dict(tl=tl, tr=tr, bl=at_y(left_edge, GROUND), br=at_y(right_edge, GROUND),
+                le=left_edge, re=right_edge)
 
 def lerp(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
@@ -114,7 +120,7 @@ def outline(f):
 order = ["b4_front", "b3_side", "b3_front", "b1_side", "b1_front", "b2_side", "b2_front"]
 
 # Opaque face fills: the hero sky (ink -> midnight) with 2.5% / 6% white mixed in, top to
-# bottom of the frame. They hide the sun behind the buildings.
+# bottom of the frame (then fading out below it). They hide the sun behind the buildings.
 FILL_STOPS = {"front": ("#080a18", "#171d3a"), "side": ("#111320", "#1f2541")}
 
 def windows(f, cols, nrows, mu=0.2, mv=0.32, skip_top=1, umin=0.0, umax=1.0):
@@ -176,14 +182,37 @@ roof_unit = f"M{fmt(a0)} L{fmt(a1)} L{fmt(b1)} L{fmt(b0)} Z"
 
 OUT_OP, WIN_OP, LINE_OP, PAR_OP = 0.42, 0.17, 0.12, 0.26
 
-parts = []
+# ---------- output ----------
+# The frame is y 0..FRAME. Below it the buildings carry on for BASE_H and fade out: windows and
+# floor lines by eye level (GROUND), edges by the bottom of the drawing (H). The faces stay opaque
+# and turn the band's color (the `nightfall` token) by H: the page fades the day sky between them
+# out over the same stretch, behind them, so it must not show through.
+FRAME, BASE_H = 913, 320
+H = FRAME + BASE_H
+NIGHTFALL = "#181f3c"
+
+def column(f):
+    # the face, carried on down its side edges to the bottom of the drawing
+    return [f["tl"], f["tr"], at_y(f["re"], H), at_y(f["le"], H)]
+
+def sides(f):
+    # the face's outline: its top and side edges (the bottom is faded out)
+    return f"M{fmt(at_y(f['le'], H))} L{fmt(f['tl'])} L{fmt(f['tr'])} L{fmt(at_y(f['re'], H))}"
+
+def vgrad(gid, stops, y2):
+    # vertical gradient in frame units from y 0 to y2; stops are (y, color, opacity)
+    s = "".join(f'<stop offset="{y / y2:.5f}" stop-color="{c}"' + ("" if o == 1 else f' stop-opacity="{o}"') + "/>"
+                for y, c, o in stops)
+    return f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="{y2}" gradientUnits="userSpaceOnUse">{s}</linearGradient>'
+
 VB_W = VB_RIGHT - VB_LEFT
-parts.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{VB_W}" height="913" viewBox="{VB_LEFT} 0 {VB_W} 913" fill="none">')
-parts.append('<style>path{vector-effect:non-scaling-stroke}</style>')
-parts.append('<defs>')
+parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{VB_W}" height="{H}" viewBox="{VB_LEFT} 0 {VB_W} {H}" fill="none">',
+         '<style>path{vector-effect:non-scaling-stroke}</style>', '<defs>']
 for kind, (top, bottom) in FILL_STOPS.items():
-    parts.append(f'<linearGradient id="fill-{kind}" x1="0" y1="0" x2="0" y2="913" gradientUnits="userSpaceOnUse">'
-                 f'<stop stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>')
+    parts.append(vgrad(f"fill-{kind}", [(0, top, 1), (FRAME, bottom, 1), (H, NIGHTFALL, 1)], H))
+# Stroke paints: solid white down to the frame's bottom, then fading out
+parts.append(vgrad("fade-long", [(FRAME, "#fff", 1), (H, "#fff", 0)], H))
+parts.append(vgrad("fade-short", [(FRAME, "#fff", 1), (GROUND, "#fff", 0)], GROUND))
 parts.append('</defs>')
 parts.append('<g stroke="#fff" stroke-linejoin="round">')
 for name in order:
@@ -191,71 +220,17 @@ for name in order:
     kind = "front" if name.endswith("front") else "side"
     d = detail[name]
     parts.append(f'<g id="{name}">')
-    parts.append(f'<path d="{poly(outline(f))}" fill="url(#fill-{kind})" stroke="none"/>')
+    parts.append(f'<path d="{poly(column(f))}" fill="url(#fill-{kind})" stroke="none"/>')
     if "win" in d:
-        parts.append(f'<path d="{" ".join(d["win"])}" stroke-opacity="{WIN_OP}"/>')
+        parts.append(f'<path d="{" ".join(d["win"])}" stroke="url(#fade-short)" stroke-opacity="{WIN_OP}"/>')
     if "lines" in d:
-        parts.append(f'<path d="{" ".join(d["lines"])}" stroke-opacity="{LINE_OP}"/>')
+        parts.append(f'<path d="{" ".join(d["lines"])}" stroke="url(#fade-short)" stroke-opacity="{LINE_OP}"/>')
     if d.get("par"):
         parts.append(f'<path d="{parapet(f)}" stroke-opacity="{PAR_OP}"/>')
-    parts.append(f'<path d="{poly(outline(f))}" stroke-opacity="{OUT_OP}"/>')
+    parts.append(f'<path d="{sides(f)}" stroke="url(#fade-long)" stroke-opacity="{OUT_OP}"/>')
     parts.append('</g>')
 parts.append(f'<path d="{" ".join(roof)}" stroke-opacity="{OUT_OP}"/>')
 parts.append(f'<path d="{roof_unit}" fill="url(#fill-front)" stroke-opacity="{OUT_OP}"/>')
 parts.append('</g></svg>')
 open(sys.argv[1], "w").write("\n".join(parts) + "\n")
-print("ok")
-
-# ---------- base: the buildings carried on below the frame ----------
-# Optional second output (public/landing/skyline-base.svg) for the "How we help refine" Sky look,
-# which sits right under the hero. It draws y 913..913+BASE_H in the same frame coordinates, so
-# placed under the hero at the same scale it continues the buildings past the hero's bottom edge.
-# Windows run on to eye level (GROUND) and fade out by then. Faces and edges fade out by BASE_H.
-# The sky gap between the middle buildings fades from the hero's day sky into the section below.
-if len(sys.argv) > 2:
-    BASE_H = 320
-    Y0, Y1 = 913, 913 + BASE_H
-    SKY, GAP_FADE = "#83b0d9", 150
-    EDGES = {
-        "b1_front": (LEFT_OFF, L12), "b1_side": (L12, L1), "b2_front": (L1, L3), "b2_side": (L3, L5),
-        "b3_front": (L6, L8), "b3_side": (L8, L10), "b4_front": (L14, RIGHT_OFF),
-    }
-
-    def band(le, re, y0, y1):
-        return [at_y(le, y0), at_y(re, y0), at_y(re, y1), at_y(le, y1)]
-
-    def fade(fid, y0, y1, color="#fff"):
-        return (f'<linearGradient id="{fid}" x1="0" y1="{y0}" x2="0" y2="{y1}" gradientUnits="userSpaceOnUse">'
-                f'<stop stop-color="{color}"/><stop offset="1" stop-color="{color}" stop-opacity="0"/></linearGradient>')
-
-    def mask(mid, grad):
-        return (f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="{VB_LEFT}" y="{Y0}" width="{VB_W}" height="{BASE_H}">'
-                f'<rect x="{VB_LEFT}" y="{Y0}" width="{VB_W}" height="{BASE_H}" fill="url(#{grad})"/></mask>')
-
-    b = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{VB_W}" height="{BASE_H}" viewBox="{VB_LEFT} {Y0} {VB_W} {BASE_H}" fill="none">',
-         '<style>path{vector-effect:non-scaling-stroke}</style>', '<defs>']
-    for kind, (top, bottom) in FILL_STOPS.items():
-        b.append(f'<linearGradient id="fill-{kind}" x1="0" y1="0" x2="0" y2="913" gradientUnits="userSpaceOnUse">'
-                 f'<stop stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>')
-    b += [fade("fade-long", Y0, Y1), fade("fade-short", Y0, GROUND), fade("sky", Y0, Y0 + GAP_FADE, SKY),
-          mask("long", "fade-long"), mask("short", "fade-short"), '</defs>']
-    # Sky gaps: between the middle buildings (b2's side face and b3), and the sliver between b3 and b4
-    for le, re in ((L5, L6), (L10, L14)):
-        b.append(f'<path d="{poly(band(le, re, Y0 - 1, Y0 + GAP_FADE))}" fill="url(#sky)"/>')
-    b.append('<g stroke="#fff" stroke-linejoin="round">')
-    for name in order:
-        le, re = EDGES[name]
-        kind = "front" if name.endswith("front") else "side"
-        d = detail[name]
-        b.append(f'<g id="{name}">')
-        b.append(f'<path d="{poly(band(le, re, Y0 - 1, Y1))}" fill="url(#fill-{kind})" stroke="none" mask="url(#long)"/>')
-        if "win" in d:
-            b.append(f'<path d="{" ".join(d["win"])}" stroke-opacity="{WIN_OP}" mask="url(#short)"/>')
-        if "lines" in d:
-            b.append(f'<path d="{" ".join(d["lines"])}" stroke-opacity="{LINE_OP}" mask="url(#short)"/>')
-        edges = " ".join(f"M{fmt(at_y(e, Y0 - 1))} L{fmt(at_y(e, Y1))}" for e in (le, re))
-        b.append(f'<path d="{edges}" stroke-opacity="{OUT_OP}" mask="url(#long)"/>')
-        b.append('</g>')
-    b.append('</g></svg>')
-    open(sys.argv[2], "w").write("\n".join(b) + "\n")
-    print("ok (base)")
+print(f"ok ({VB_W} x {H})")

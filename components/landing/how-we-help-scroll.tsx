@@ -138,7 +138,7 @@ export function InboxRow({
         aria-current={open ? "step" : undefined}
         aria-controls={controls}
         onClick={() => select(step)}
-        className="group/row relative flex w-full items-center gap-4.5 py-4.5 pl-9.5 pr-6 text-left transition-colors duration-300 hover:not-data-open:bg-sky/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-midnight data-open:bg-sky/20"
+        className="group/row relative flex h-19 w-full items-center gap-4.5 pl-9.5 pr-6 text-left transition-colors duration-300 hover:not-data-open:bg-sky/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-midnight data-open:bg-sky/20"
       >
         <span
           aria-hidden="true"

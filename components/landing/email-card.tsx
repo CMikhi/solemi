@@ -9,7 +9,7 @@ import { SolemiAvatar } from "@/components/brand/solemi-avatar";
 export function EmailCard({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
     <article
-      className={`rounded-md border border-black/15 bg-surface pb-10 shadow-card lg:min-h-[343px] ${className}`}
+      className={`rounded-md border border-black/15 bg-frost pb-10 shadow-card lg:min-h-[343px] ${className}`}
     >
       <header className="flex items-center gap-4.5 px-5 pt-5.5">
         <SolemiAvatar hairline={false} />

@@ -1,9 +1,17 @@
 /**
  * Hero scene geometry, in Figma frame units (landing-page-main is 1454 × 913.256).
- * Shared by hero.tsx (layout) and hero-scroll.tsx (headline clearance).
+ * Shared by hero.tsx (layout), hero-scroll.tsx (headline clearance) and skyline.tsx.
  */
 export const FRAME_W = 1454;
 export const FRAME_H = 913.256;
+
+/**
+ * The buildings (public/landing/skyline.svg, from scripts/generate-skyline.py), in frame units.
+ * Drawn 80 past each side of the frame, so the hero's sideways slide never shows an edge, and on
+ * below the frame's bottom (y 913) down to y 1233, fading into the band under the hero. The hero
+ * shows the top, the band the rest (see skyline.tsx).
+ */
+export const SKYLINE = { x: -80, w: 1620, h: 1233 };
 
 /** Pre-load offset of the buildings + sun (Figma landing-page-pre-load, node 104:35). */
 export const START_DX = -28;

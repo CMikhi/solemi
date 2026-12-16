@@ -36,6 +36,10 @@
   --solemi-haze: #547195; /* about-section gradient end */
   /* Deep day-sky blue for the top of the hero's daytime sky (keeps light text readable) */
   --solemi-zenith: color-mix(in oklab, var(--solemi-haze), var(--solemi-midnight) 25%);
+  /* "How we help refine" (node 104:528) */
+  --solemi-nightfall: #181f3c; /* the band's backdrop (matches the buildings' faces above it) */
+  --solemi-umbra: #0a0d21; /* the block behind the mail window */
+  --solemi-frost: #f8f9ff; /* the mail window, its email card and the band's title */
 
   /* Supporting neutrals used in the style guide frame */
   --solemi-canvas: #ece7e1; /* warm page backdrop */
@@ -68,6 +72,9 @@
   --color-canvas: var(--solemi-canvas);
   --color-mist: var(--solemi-mist);
   --color-night: var(--solemi-night);
+  --color-nightfall: var(--solemi-nightfall);
+  --color-umbra: var(--solemi-umbra);
+  --color-frost: var(--solemi-frost);
 
   /* Typography */
   --font-sans: var(--font-schibsted-grotesk); /* UI + body (landing page) */
@@ -79,9 +86,9 @@
   --text-display--line-height: normal;
   --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: 600;
-  --text-title: clamp(2.25rem, 3.44vw, 3.125rem); /* 50px section titles */
-  --text-title--line-height: normal;
-  --text-title--letter-spacing: -0.02em;
+  --text-title: clamp(2.25rem, 4.127vw, 3.75rem); /* 60px section titles (Figma 221:793) */
+  --text-title--line-height: 1.1667; /* 70px at 60px */
+  --text-title--letter-spacing: -0.0367em; /* −2.2px at 60px */
   --text-title--font-weight: 600;
   --text-subtitle: 1.875rem; /* 30px */
   --text-subtitle--line-height: normal;
